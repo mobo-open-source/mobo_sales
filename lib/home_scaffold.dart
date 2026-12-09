@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobo_sales/shared/widgets/dialogs/app_update_alert.dart';
 import 'package:provider/provider.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter_snake_navigationbar/flutter_snake_navigationbar.dart';
@@ -1080,46 +1081,48 @@ class HomeScaffoldState extends State<HomeScaffold>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return WillPopScope(
-      onWillPop: () async {
-        if (_selectedIndex != 0) {
-          _selectTab(0);
-          return false;
-        }
+    return AppUpdateAlert(
+      child: WillPopScope(
+        onWillPop: () async {
+          if (_selectedIndex != 0) {
+            _selectTab(0);
+            return false;
+          }
 
-        return true;
-      },
-      child: Scaffold(
-        body: LazyLoadIndexedStack(
-          index: _selectedIndex,
-          children: _buildScreens(),
-        ),
-        bottomNavigationBar: SnakeNavigationBar.color(
-          behaviour: SnakeBarBehaviour.pinned,
-          snakeShape: SnakeShape.indicator,
-          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
-          backgroundColor: isDark ? Colors.grey[900] : Colors.white,
-          selectedItemColor: isDark ? Colors.white : colorScheme.primary,
-          unselectedItemColor: isDark ? Colors.grey[400] : Colors.black,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          currentIndex: _selectedIndex,
-          onTap: _selectTab,
-          items: _navBarItems(),
-          snakeViewColor: isDark ? colorScheme.primary : colorScheme.primary,
-          unselectedLabelStyle: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            color: isDark ? Colors.grey[400] : Colors.grey[600],
+          return true;
+        },
+        child: Scaffold(
+          body: LazyLoadIndexedStack(
+            index: _selectedIndex,
+            children: _buildScreens(),
           ),
-          selectedLabelStyle: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : colorScheme.primary,
+          bottomNavigationBar: SnakeNavigationBar.color(
+            behaviour: SnakeBarBehaviour.pinned,
+            snakeShape: SnakeShape.indicator,
+            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+            backgroundColor: isDark ? Colors.grey[900] : Colors.white,
+            selectedItemColor: isDark ? Colors.white : colorScheme.primary,
+            unselectedItemColor: isDark ? Colors.grey[400] : Colors.black,
+            showSelectedLabels: true,
+            showUnselectedLabels: true,
+            currentIndex: _selectedIndex,
+            onTap: _selectTab,
+            items: _navBarItems(),
+            snakeViewColor: isDark ? colorScheme.primary : colorScheme.primary,
+            unselectedLabelStyle: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: isDark ? Colors.grey[400] : Colors.grey[600],
+            ),
+            selectedLabelStyle: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white : colorScheme.primary,
+            ),
+            shadowColor: isDark ? Colors.black26 : Colors.grey[200]!,
+            elevation: 8,
+            height: 70,
           ),
-          shadowColor: isDark ? Colors.black26 : Colors.grey[200]!,
-          elevation: 8,
-          height: 70,
         ),
       ),
     );

@@ -88,6 +88,7 @@ dependencies:
   flutter_inappwebview: ^6.1.5
   in_app_review: ^2.0.9
   flutter_rating_bar: ^4.0.1
+  upgrader: ^13.8.0
 
 dev_dependencies:
   flutter_test:
