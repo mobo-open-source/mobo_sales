@@ -9,6 +9,7 @@ import '../../providers/login_provider.dart';
 import 'reset_password_screen.dart';
 import 'login_layout.dart';
 import '../../services/session_service.dart';
+import '../../services/odoo_server_database.dart';
 import '../../services/odoo_session_manager.dart';
 import '../../services/biometric_context_service.dart';
 import '../../services/sales_access.dart';
@@ -18,6 +19,10 @@ import '../../utils/database_expiry.dart';
 class CredentialsScreen extends StatefulWidget {
   final String url;
   final String database;
+
+  /// The server hides its database list (`list_db = False`) but picks its own
+  /// database: [database] is empty and the sign-in learns the name.
+  final bool serverPicksDatabase;
   final bool isAddingAccount;
   final String? prefilledUsername;
 
@@ -25,6 +30,7 @@ class CredentialsScreen extends StatefulWidget {
     super.key,
     required this.url,
     required this.database,
+    this.serverPicksDatabase = false,
     this.isAddingAccount = false,
     this.prefilledUsername,
   });
@@ -53,6 +59,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _provider.urlController.text = widget.url;
+      _provider.serverPicksDatabase = widget.serverPicksDatabase;
       _provider.setDatabase(widget.database);
 
       if (widget.prefilledUsername != null &&
@@ -94,12 +101,21 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
 
   Future<bool> _addNewAccount(LoginProvider provider) async {
     try {
-      final newSession = await OdooSessionManager.authenticate(
-        serverUrl: widget.url,
-        database: widget.database,
-        username: provider.emailController.text.trim(),
-        password: provider.passwordController.text,
-      );
+      final OdooSessionModel? newSession;
+      if (widget.serverPicksDatabase && widget.database.isEmpty) {
+        newSession = await OdooSessionManager.signInOnServerDatabase(
+          serverUrl: widget.url,
+          username: provider.emailController.text.trim(),
+          password: provider.passwordController.text,
+        );
+      } else {
+        newSession = await OdooSessionManager.authenticate(
+          serverUrl: widget.url,
+          database: widget.database,
+          username: provider.emailController.text.trim(),
+          password: provider.passwordController.text,
+        );
+      }
 
       if (newSession == null) {
         provider.errorMessage =
@@ -128,6 +144,10 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
         buttonLabel: 'OK',
       )) {
         provider.errorMessage = null;
+        return false;
+      }
+      if (e is ServerDatabaseSignInException) {
+        provider.errorMessage = e.message;
         return false;
       }
       provider.errorMessage = 'Failed to add account: ${e.toString()}';

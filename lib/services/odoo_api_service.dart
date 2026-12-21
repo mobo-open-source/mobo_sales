@@ -1,6 +1,7 @@
 import 'dart:convert' as convert;
 import 'package:http/http.dart' as http;
 import 'package:odoo_rpc/odoo_rpc.dart';
+import 'device_user_agent.dart';
 import 'odoo_session_manager.dart';
 
 class OdooApiService {
@@ -30,7 +31,10 @@ class OdooApiService {
       final response = await http
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'User-Agent': DeviceUserAgent.value,
+            },
             body: convert.jsonEncode({
               'jsonrpc': '2.0',
               'method': 'call',
@@ -48,6 +52,9 @@ class OdooApiService {
         final databases = List<String>.from(data['result']);
         return databases;
       }
+      if (data is Map && _isAccessDenied(data['error'])) {
+        throw Exception('ACCESS_DENIED_DB_LIST');
+      }
 
       return [];
     } catch (e) {
@@ -57,6 +64,17 @@ class OdooApiService {
       }
       return [];
     }
+  }
+
+  /// Whether a JSON-RPC [error] is Odoo's refusal to list its databases
+  /// (`list_db = False`).
+  static bool _isAccessDenied(Object? error) {
+    final data = error is Map ? error['data'] : null;
+    if (data is! Map) return false;
+    final message = '${data['message']}'.toLowerCase();
+    return '${data['name']}'.contains('AccessDenied') ||
+        message.contains('access denied') ||
+        message.contains('database management functions blocked');
   }
 
   static Future<String?> getDefaultDatabase(String baseUrl) async {
@@ -332,7 +350,10 @@ class OdooApiService {
       }
 
       try {
-        final rpcClient = OdooClient(cleanUrl);
+        final rpcClient = OdooClient(
+          cleanUrl,
+          httpClient: DeviceUserAgentClient(),
+        );
 
         final info = await rpcClient.callRPC(
           '/web/session/get_session_info',
@@ -695,6 +716,5 @@ class OdooApiService {
     return null;
   }
 
-  static const String _userAgent =
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
+  static String get _userAgent => DeviceUserAgent.value;
 }

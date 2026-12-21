@@ -51,9 +51,11 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
   }
 
   void _handleDatabaseFetch(LoginProvider provider) {
-    if (provider.urlCheck && provider.dropdownItems.isNotEmpty) {
+    if (!provider.databaseSettled &&
+        provider.urlCheck &&
+        provider.dropdownItems.isNotEmpty) {
       _databaseFadeController.forward();
-    } else if (!provider.urlCheck || provider.dropdownItems.isEmpty) {
+    } else {
       _databaseFadeController.reverse();
     }
   }
@@ -63,12 +65,14 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
     // that holds it when the next screen opens is given it again when that
     // screen closes: the keyboard would open over the message.
     FocusManager.instance.primaryFocus?.unfocus();
+    final serverPicksDatabase = provider.serverPicksDatabase;
     final refusal = await Navigator.push<String>(
       context,
       MaterialPageRoute(
         builder: (context) => CredentialsScreen(
           url: provider.getFullUrl(),
-          database: provider.database!,
+          database: serverPicksDatabase ? '' : provider.database!,
+          serverPicksDatabase: serverPicksDatabase,
           isAddingAccount: widget.isAddingAccount,
         ),
       ),
@@ -87,8 +91,8 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
 
   bool _canProceedToCredentials(LoginProvider provider) {
     return provider.urlController.text.trim().isNotEmpty &&
-        provider.database != null &&
-        provider.database!.isNotEmpty &&
+        (provider.serverPicksDatabase ||
+            (provider.database != null && provider.database!.isNotEmpty)) &&
         !provider.isLoadingDatabases &&
         provider.urlCheck;
   }
@@ -199,6 +203,8 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                                   provider.formKey.currentState?.validate();
                                 }
                                 provider.fetchDatabaseList();
+                              } else {
+                                provider.resetSettledDatabase();
                               }
                             },
                           );

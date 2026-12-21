@@ -10,6 +10,7 @@ import 'package:odoo_rpc/odoo_rpc.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:provider/provider.dart';
 import '../../models/product.dart' show productSearchDomain;
+import '../../services/device_user_agent.dart';
 import '../../services/odoo_session_manager.dart';
 import '../../services/connectivity_service.dart';
 import '../../services/session_service.dart';
@@ -111,7 +112,10 @@ class _StockCheckPageState extends State<StockCheckPage> {
                   ? CachedNetworkImage(
                       imageUrl: imageUrl,
                       httpHeaders: _sessionId != null
-                          ? {"Cookie": "session_id=$_sessionId"}
+                          ? {
+                              "Cookie": "session_id=$_sessionId",
+                              "User-Agent": DeviceUserAgent.value,
+                            }
                           : null,
                       width: 60,
                       height: 60,

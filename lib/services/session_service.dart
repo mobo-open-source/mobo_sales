@@ -96,6 +96,7 @@ class SessionService extends ChangeNotifier {
       onSessionCleared: () {
         clearSession();
       },
+      onSessionRotated: _rememberRotatedSession,
     );
 
     await checkSession();
@@ -201,7 +202,9 @@ class SessionService extends ChangeNotifier {
   /// Saved accounts and their passwords belong to the person using the phone,
   /// not to the session that happened to fail. Nothing automatic deletes
   /// them — only [logout], which the user asks for by name.
-  Future<void> endSessionKeepingAccounts() async {
+  ///
+  /// [showNotice] false leaves the message to the caller.
+  Future<void> endSessionKeepingAccounts({bool showNotice = true}) async {
     try {
       await OdooSessionManager.logout();
     } catch (e) {
@@ -212,6 +215,7 @@ class SessionService extends ChangeNotifier {
     await _clearAllProviderData(clearCompanies: true);
     await clearSession();
 
+    if (!showNotice) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = navigatorKey.currentContext;
       if (context != null && context.mounted) {
@@ -226,9 +230,36 @@ class SessionService extends ChangeNotifier {
   /// This is the user asking, from Settings or Profile, and it clears every
   /// saved account on the device. Nothing calls it on the user's behalf —
   /// an automatic sign-out goes through [endSessionKeepingAccounts].
+  ///
+  /// Every session the device forgets is ended on the server too, the active
+  /// one under the id Odoo last rotated it to: otherwise it stays live in
+  /// Odoo's Devices list with nothing left on the device to use or end it.
+  /// Those calls are fired and not awaited, so a slow or unreachable server
+  /// never holds up the sign-out.
   Future<void> logout({bool showNotice = true}) async {
     _isLoggingOut = true;
     notifyListeners();
+    final active = await OdooSessionManager.getCurrentSession();
+    final activeKey = active == null ? null : sessionAccountKey(active);
+    final ending = <({String url, String sessionId})>[
+      if (active != null) (url: active.serverUrl, sessionId: active.sessionId),
+      for (final account in _storedAccounts)
+        if (storedAccountKey(account) != activeKey)
+          (
+            url: normalizeServerUrl(
+              (account['serverUrl'] ?? account['url'])?.toString(),
+            ),
+            sessionId: account['sessionId']?.toString() ?? '',
+          ),
+    ];
+    for (final session in ending) {
+      unawaited(
+        OdooSessionManager.endServerSession(
+          url: session.url,
+          sessionId: session.sessionId,
+        ),
+      );
+    }
     try {
       try {
         await OdooSessionManager.logout();
@@ -1015,9 +1046,36 @@ class SessionService extends ChangeNotifier {
       return;
     }
 
-    _storedAccounts.removeAt(accountIndex);
+    final removed = _storedAccounts.removeAt(accountIndex);
     await _saveStoredAccountsWithRetry();
     notifyListeners();
+
+    // Nothing on the device could end its session once it is gone, so it is
+    // ended on the server now rather than left live in Odoo's Devices.
+    unawaited(
+      OdooSessionManager.endServerSession(
+        url: normalizeServerUrl(
+          (removed['serverUrl'] ?? removed['url'])?.toString(),
+        ),
+        sessionId: removed['sessionId']?.toString() ?? '',
+      ),
+    );
+  }
+
+  /// Keeps the id Odoo rotated the active session to, here and in its saved
+  /// account, so a later switch back to it resumes a live session.
+  ///
+  /// Saved without notifying: the account has not changed, so nothing has to
+  /// reload.
+  Future<void> _rememberRotatedSession(OdooSessionModel session) async {
+    _currentSession = session;
+    final key = sessionAccountKey(session);
+    final account = _storedAccounts.where(
+      (account) => storedAccountKey(account) == key,
+    );
+    if (account.isEmpty) return;
+    account.first['sessionId'] = session.sessionId;
+    await _saveStoredAccountsWithRetry();
   }
 
   Future<bool> switchToAccount(OdooSessionModel newSession) async {
@@ -1304,7 +1362,14 @@ class SessionService extends ChangeNotifier {
           if (newSession != null) {
             return await switchToAccount(newSession);
           }
-        } else {}
+        }
+        // The server ended this account's session. It is not replaced by a
+        // quiet sign-in with the saved password: the user may have logged it
+        // out in Odoo on purpose, so the account has to be signed in to again.
+        accountData['needsReauth'] = 'true';
+        await _saveStoredAccountsWithRetry();
+        notifyListeners();
+        throw Exception('Account requires re-authentication');
       }
 
       await _storeCurrentSessionIfNeeded(accountData);

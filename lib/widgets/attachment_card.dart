@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 import '../models/attachment.dart';
+import '../services/device_user_agent.dart';
 import '../services/odoo_session_manager.dart';
 import '../utils/odoo_version.dart';
 import '../utils/odoo_date.dart';
@@ -274,6 +275,7 @@ class _AttachmentThumbnail extends StatelessWidget {
             fullUrl,
             headers: {
               'Cookie': 'session_id=${session.sessionId}',
+              'User-Agent': DeviceUserAgent.value,
               // Odoo 20 moves a session to a new id every few hours; this opts
               // the request out, as the rest of the app's requests are.
               if (OdooSessionManager.shouldSkipSessionRotation(

@@ -22,6 +22,7 @@ import '../../shared/widgets/mobo/mobo_select_form_field.dart';
 import 'package:mobo_sales/widgets/data_loss_warning_dialog.dart';
 import 'package:mobo_sales/screens/others/profile_details_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mobo_sales/services/device_user_agent.dart';
 import 'package:mobo_sales/services/odoo_session_manager.dart';
 import 'package:mobo_sales/providers/settings_provider.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -2482,7 +2483,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         userId: userId,
       ),
       httpHeaders: (rowSessionId != null && rowSessionId.isNotEmpty)
-          ? {'Cookie': 'session_id=$rowSessionId'}
+          ? {
+              'Cookie': 'session_id=$rowSessionId',
+              'User-Agent': DeviceUserAgent.value,
+            }
           : null,
       fit: BoxFit.cover,
       fadeInDuration: const Duration(milliseconds: 200),
@@ -3088,6 +3092,7 @@ class _AccountDrawer extends StatelessWidget {
                     ? {
                         "Cookie":
                             "session_id=${sessionService.currentSession!.sessionId}",
+                        "User-Agent": DeviceUserAgent.value,
                       }
                     : {},
                 width: 44,

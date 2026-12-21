@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:http/io_client.dart';
 import 'package:odoo_rpc/odoo_rpc.dart';
+import 'device_user_agent.dart';
 import 'odoo_session_manager.dart';
 
 /// Handles authentication operations against the Odoo server.
@@ -43,7 +44,7 @@ class AuthService {
   Future<List<String>> fetchDatabaseList(String baseUrl) async {
     final httpClient = HttpClient()
       ..badCertificateCallback = (cert, host, port) => true;
-    final ioClient = IOClient(httpClient);
+    final ioClient = DeviceUserAgentClient(IOClient(httpClient));
     final client = OdooClient(baseUrl, httpClient: ioClient);
 
     try {

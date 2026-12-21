@@ -15,6 +15,8 @@ import 'screens/others/webview_screen.dart';
 import 'screens/others/get_started_screen.dart';
 import 'services/connectivity_service.dart';
 import 'services/database_expiry_guard.dart';
+import 'services/device_user_agent.dart';
+import 'services/session_ended_guard.dart';
 import 'services/app_lock_guard.dart';
 import 'services/sales_access_guard.dart';
 import 'services/session_service.dart';
@@ -37,8 +39,10 @@ final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
 final RouteObserver<ModalRoute<void>> routeObserver =
     RouteObserver<ModalRoute<void>>();
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Before the first request, so Odoo's Devices list names this phone.
+  await DeviceUserAgent.init();
   // On every return to the app: a database that expired meanwhile signs the
   // account out.
   DatabaseExpiryGuard.instance.start();
@@ -47,6 +51,9 @@ void main() {
   // ... and the app lock is asked for again, which it never was once the app
   // had started.
   AppLockGuard.instance.start();
+  // A session Odoo ended (Devices → Log out, `db_name` moving) signs the
+  // account out with the reason, and is looked for on every return as well.
+  SessionEndedGuard.instance.start();
   runApp(
     MultiProvider(
       providers: [
