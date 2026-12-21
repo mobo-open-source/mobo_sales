@@ -7,33 +7,53 @@
 ![Odoo](https://img.shields.io/badge/Odoo-14--19-875A7B.svg?style=for-the-badge&logo=odoo&logoColor=white)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=for-the-badge)
 
-Mobo Sales for Odoo is a powerful mobile application designed to extend Odoo Sales functionality to Android and iOS devices. Built with Flutter, it enables sales teams to manage quotations, customers, and orders directly from their mobile phones, ensuring productivity on the go with real-time Odoo synchronization.
+Mobo Sales for Odoo is a Flutter app for Android and iOS that brings Odoo Sales to the phone. Sales teams can manage customers, quotations, products, invoices and deliveries from the field. Data is read from and written to the Odoo server directly, so nothing waits for a sync.
 
 ##  Key Features
 
+The app has five tabs: **Dashboard**, **Customers**, **Quotations**, **Products** and **Invoices**.
+
 ###  Identity & Access
-- **Secure Login**: Authentication with database selection and Odoo session-based auth.
-- **2FA Support**: Enhanced security with Two-Factor Authentication.
-- **Switch Account**: Seamlessly switch between different user accounts.
-- **Biometric Security**: Secure access using Fingerprint or Face ID.
+- **Secure Login**: Enter the server URL, pick a database and sign in with Odoo session authentication.
+- **2FA Support**: Two-factor (TOTP) codes for accounts that have it enabled.
+- **Password Reset**: Request a password reset from the login screen.
+- **Switch Account**: Save several accounts and switch between them.
+- **App Lock**: Lock the app behind fingerprint or Face ID.
+- **Sales Access Check**: Only internal users with Sales access can sign in (see [Backend Setup](#1-backend-setup-odoo)).
 
-###  Sales & CRM
-- **Quotation Workflow**: Create, edit, and manage quotations and sales orders.
-- **Digital Signatures**: Capture customer signatures directly on quotations for faster approvals.
-- **Customer CRM**: Create and manage detailed customer profiles with interactive maps.
-- **Multi-Company Support**: Easily switch between different company environments.
+###  Dashboard
+- Revenue line chart and product performance bar chart.
+- Shortcuts to the other areas of the app, including Stock Check.
 
-###  Productivity Tools
-- **Product Catalog**: Advanced product search with filters, categories, and real-time stock awareness.
-- **Barcode Scanning**: Quickly find products or add them to orders using the integrated scanner.
-- **Voice Search**: Search for products hands-free using integrated speech-to-text.
-- **OCR Integration**: Generate data from text recognition using Google ML Kit.
-- **Interactive Maps**: Locate and manage customer addresses with integrated maps.
+###  Customers
+- Create, edit and browse customer records.
+- **Business Card Scan**: Fill in a new customer from a photo of their business card (on-device OCR with Google ML Kit).
+- **Maps**: Set and view a customer's location on an interactive map.
+
+###  Quotations & Sales Orders
+- Create, edit and confirm quotations and sales orders.
+- **Digital Signatures**: Capture the customer's signature on the quotation.
+- **PDF & Email**: Preview the quotation PDF and send it by email through Odoo.
+- **Deliveries**: Open the deliveries of an order and see Odoo's delivery status.
+
+###  Products & Stock
+- **Product Catalog**: Search with filters and categories, with stock levels shown.
+- **Barcode Scanning**: Find a product by scanning its barcode in the product list, in Stock Check, or when creating a product.
+- **Voice Search**: Search products by speaking.
+- **Create Products** and view a product's **sales history**.
+- **Stock Check**: Stock on hand per product and variant, with inventory details.
+
+###  Invoices & Payments
+- Create invoices and view their details.
+- **Record Payment**: Uses Odoo's own Pay wizard, so the proposed amount, memo and payment difference match the web client.
+- **Payments**: View an invoice's payments and the amount still due.
+- **PDF & Email**: Preview the invoice PDF and send it by email.
 
 ###  System & Integration
-- **Real-Time Sync**: Instant data exchange with the Odoo backend.
-- **Domain Filtering**: Precise data retrieval using Odoo domain filters and pagination.
-- **User Permissions**: Access control enforced based on Odoo user rights.
+- **Multi-Company**: Switch between the companies the user is allowed in.
+- **Live Data**: All reads and writes go directly to the Odoo server.
+- **Version Handling**: Differences between Odoo versions are handled inside the app (see `lib/utils/odoo_version.dart` and `lib/services/odoo_compat.dart`).
+- **User Permissions**: Odoo's access rights decide what each user can see and do.
 
 ##  App Demo
 
@@ -44,37 +64,41 @@ Mobo Sales for Odoo is a powerful mobile application designed to extend Odoo Sal
 ##  Technology Stack
 
 - **Frontend**: Flutter (Dart)
-- **Backend**: Odoo REST APIs / Odoo RPC
-- **Authentication**: Odoo Session-based Auth & 2FA
+- **Backend**: Odoo JSON-RPC (`/web/session/*`, `/web/dataset/call_kw`)
+- **Authentication**: Odoo session authentication, with 2FA
 - **State Management**: Provider
-- **Architecture**: Clean Architecture / MVC
+- **Structure**: `lib/screens` (UI), `lib/providers` (state), `lib/services` (Odoo calls), `lib/models`
 - **Local Storage**: Shared Preferences & Path Provider
+- **OCR**: Google ML Kit Text Recognition (on-device)
 
 ##  Platform Support
 
-- **Android**: 5.0 (API level 21) and above
-- **iOS**: 12.0 and above
+- **Android**: 7.0 (API level 24) and above
+- **iOS**: 16.0 and above
 
 ### Permissions
 The app may request:
-- **Internet Access**: To sync data with the Odoo server.
-- **Storage/Camera**: To cache files/images and for barcode scanning/OCR.
-- **Location**: For customer mapping and logistics (if applicable).
-- **Microphone**: For voice-based product search.
+- **Internet Access**: To talk to the Odoo server.
+- **Camera**: For barcode scanning, business card scanning and photos.
+- **Photos / Storage**: To pick images and save documents.
+- **Location**: To set and show customer locations on the map.
+- **Microphone & Speech Recognition**: For voice search.
+- **Biometrics**: For the app lock.
 
 ##  Getting Started
 
 ### Prerequisites
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (Latest Stable)
-- Odoo Instance (Tested Versions: 14 - 19 Community & Enterprise)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) with Dart 3.9 or later
+- Odoo Instance (v14 or higher recommended)
 - Android Studio / VS Code
 
 ### Installation
 
 #### 1. Backend Setup (Odoo)
-- Install required custom Mobo modules on your Odoo instance.
-- Enable API access and configure user access rights.
-- Note your Server URL, Database Name, and User Credentials.
+No custom modules are needed. On the Odoo database:
+- Install the **Sales** app (`sale_management`).
+- Give each user of the app Sales access: in their user form, set **Sales** to *User: Own Documents Only* or higher. Users must be internal users; portal users cannot sign in.
+- Note your server URL, database name and user credentials.
 
 #### 2. Mobile App Setup
 ```bash
@@ -89,9 +113,8 @@ flutter pub get
 flutter run
 ```
 
-### API Configuration
-While the app supports dynamic URL entry on the login screen, you can set default configurations in:
-`lib/services/odoo_api_service.dart` (or your specific config file).
+### Server Configuration
+Nothing needs to be configured in the code. The server URL and database are entered on the login screen and saved with the account.
 
 ### Build Release
 
@@ -109,20 +132,21 @@ flutter build ios --release
 1. Launch Mobo Sales on your device.
 2. Enter your **Odoo Server URL**.
 3. Select your **Database** from the list.
-4. Login with your **Odoo Credentials**.
-5. Start managing your sales pipeline!
+4. Log in with your **Odoo Credentials** (and your 2FA code if asked).
+5. Start managing your sales!
 
 ##  Troubleshooting
 
-- **Login Failed**: Verify the server URL (ensure `https://`), check the database name, and confirm your user has the necessary Odoo permissions.
-- **No Data Loading**: Check your internet connection, verify API endpoints, and ensure the Mobo Odoo modules are correctly installed on the server.
-- **Sync Issues**: Check the server logs and ensure your Odoo session hasn't expired.
+- **Login Failed**: Check the server URL (including `https://`) and the database name, and that the credentials work in the Odoo web client.
+- **Access refused after login**: Check that the Sales app is installed on the database and that the user is an internal user with Sales access.
+- **No Data Loading**: Check your internet connection and that the server is reachable from the device.
+- **Session expired**: Log in again. Your saved account stays on the device.
 
 ##  Roadmap
-- **Voice-Powered Sales**: Full voice-driven creation of quotations.
-- **Offline Synchronization**: Future support for offline data management.
-- **Dashboard Analytics**: Enhanced sales performance visualization.
-- **Improved Barcode Workflows**: Streamlined multi-product scanning.
+- **Voice-Powered Sales**: Create whole quotations by voice.
+- **Offline Mode**: Work without a connection and sync later.
+- **More Dashboard Analytics**: More sales performance charts.
+- **Barcode in Quotations**: Scan products straight into a quotation, and scan several in a row.
 
 ##  License
 See the [LICENSE](LICENSE) file for the main license and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for details on included dependencies and their respective licenses.

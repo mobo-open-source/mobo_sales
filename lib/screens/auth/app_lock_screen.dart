@@ -36,6 +36,16 @@ class _AppLockScreenState extends State<AppLockScreen> {
     });
 
     try {
+      final isAvailable = await BiometricService.isBiometricAvailable();
+      if (!isAvailable) {
+        await BiometricService.setBiometricEnabled(false);
+        if (mounted) {
+          setState(() => _isAuthenticating = false);
+          widget.onAuthenticationSuccess?.call();
+        }
+        return;
+      }
+
       final success = await BiometricService.authenticateWithBiometrics(
         reason: 'Please authenticate to access the MOBO Sales App',
       );
@@ -58,7 +68,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
             _errorMessage = 'Authentication failed or was cancelled';
           });
         }
-      } else {}
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
