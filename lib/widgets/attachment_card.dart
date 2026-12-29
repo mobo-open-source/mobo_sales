@@ -4,9 +4,10 @@ import 'package:intl/intl.dart';
 import '../models/attachment.dart';
 import '../services/device_user_agent.dart';
 import '../services/odoo_session_manager.dart';
-import '../utils/odoo_version.dart';
 import '../utils/odoo_date.dart';
 
+/// One attachment of a record, with its preview and the view and delete
+/// actions.
 class AttachmentCard extends StatelessWidget {
   final Attachment attachment;
   final VoidCallback onDelete;
@@ -188,6 +189,7 @@ class AttachmentCard extends StatelessWidget {
   }
 }
 
+/// Preview of an image attachment, or an icon for any other file type.
 class _AttachmentThumbnail extends StatelessWidget {
   final Attachment attachment;
   final bool isDark;
@@ -276,12 +278,7 @@ class _AttachmentThumbnail extends StatelessWidget {
             headers: {
               'Cookie': 'session_id=${session.sessionId}',
               'User-Agent': DeviceUserAgent.value,
-              // Odoo 20 moves a session to a new id every few hours; this opts
-              // the request out, as the rest of the app's requests are.
-              if (OdooSessionManager.shouldSkipSessionRotation(
-                odooGeneration(session.serverVersion),
-              ))
-                OdooSessionManager.skipSessionRotationHeader: '1',
+              ...OdooSessionManager.keepSessionIdHeaders,
             },
             fit: BoxFit.cover,
             errorBuilder: (context, error, stack) {

@@ -30,6 +30,7 @@ import '../../widgets/list_search_bar.dart';
 import '../../services/odoo_error_handler.dart';
 import '../../widgets/create_action_gate.dart';
 
+/// The customers, with search, filters and grouping.
 class CustomerListScreen extends StatefulWidget {
   final bool showForcedAppBar;
   final String? forcedAppBarTitle;
@@ -2726,6 +2727,7 @@ class CustomerListScreenState extends State<CustomerListScreen>
       OdooErrorClassifier.isServerUnreachable(error);
 }
 
+/// Fades in an image that is already in memory.
 class _FadeInMemoryImage extends StatefulWidget {
   final Uint8List bytes;
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+/// Shows an image full screen, with zoom.
 class FullImageScreen extends StatefulWidget {
   final Uint8List imageBytes;
   final String? title;

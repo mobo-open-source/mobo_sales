@@ -1,9 +1,9 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import '../widgets/data_loss_warning_dialog.dart';
 
+/// Asks before a form with unsaved changes is left.
 mixin DataLossWarningMixin<T extends StatefulWidget> on State<T> {
   bool get hasUnsavedData;
 

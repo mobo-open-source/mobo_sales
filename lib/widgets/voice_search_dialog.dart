@@ -98,6 +98,7 @@ Future<String?> showVoiceSearchDialog(
   );
 }
 
+/// Listens to the user and returns the words to search for.
 class VoiceSearchDialog extends StatefulWidget {
   const VoiceSearchDialog({super.key, required this.engine});
 

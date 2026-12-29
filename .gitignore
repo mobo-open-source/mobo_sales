@@ -89,3 +89,21 @@ android/.settings/
 
 # Screenshots `flutter screenshot` drops in the repo root
 flutter_*.png
+
+# Signing keys and certificates
+*.p12
+*.mobileprovision
+
+# Local configuration and API keys
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+ios/Flutter/Config.xcconfig
+
+# Archives, builds and dumps
+*.apk
+*.aab
+*.hprof
+.kotlin/

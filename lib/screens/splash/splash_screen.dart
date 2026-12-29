@@ -3,6 +3,7 @@ import 'package:mobo_sales/utils/app_theme.dart';
 import 'package:video_player/video_player.dart';
 import 'splash_video_frame.dart';
 
+/// Shown while the app starts.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 

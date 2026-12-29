@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'odoo_compat.dart';
 import 'odoo_session_manager.dart';
 
+/// Asks Odoo what the user may do with a model, and remembers the answers
+/// for a while.
 class PermissionService {
   static PermissionService _instance = PermissionService._internal();
   static PermissionService get instance => _instance;
@@ -143,6 +145,7 @@ class PermissionService {
   }
 }
 
+/// A remembered access answer and when it was given.
 class _CachedPerm {
   final bool value;
   final DateTime at;

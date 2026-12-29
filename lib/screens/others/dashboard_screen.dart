@@ -46,6 +46,7 @@ import '../../widgets/create_action_gate.dart';
 import '../../services/connectivity_service.dart';
 import '../../utils/odoo_date.dart';
 
+/// The home tab: sales figures, charts, suggestions and shortcuts.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -1949,7 +1950,11 @@ class _DashboardScreenState extends State<DashboardScreen>
           'args': [
             [
               ['name', '=', 'stock'],
-              ['state', '=', 'installed'],
+              [
+                'state',
+                'in',
+                ['installed', 'to upgrade'],
+              ],
             ],
           ],
           'kwargs': {

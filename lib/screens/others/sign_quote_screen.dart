@@ -4,6 +4,7 @@ import '../../models/quote.dart';
 import '../../providers/currency_provider.dart';
 import '../../widgets/custom_snackbar.dart';
 
+/// Lets the customer sign a quotation on the screen.
 class SignQuoteScreen extends StatefulWidget {
   final Quote quote;
 

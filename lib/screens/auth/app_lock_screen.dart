@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:mobo_sales/services/biometric_service.dart';
 
+/// Covers the app until the user passes the fingerprint or Face ID check.
 class AppLockScreen extends StatefulWidget {
   final VoidCallback? onAuthenticationSuccess;
 

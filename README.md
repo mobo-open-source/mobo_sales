@@ -74,7 +74,7 @@ The app has five tabs: **Dashboard**, **Customers**, **Quotations**, **Products*
 ##  Platform Support
 
 - **Android**: 7.0 (API level 24) and above
-- **iOS**: 16.0 and above
+- **iOS**: 15.5 and above
 
 ### Permissions
 The app may request:
@@ -147,6 +147,9 @@ flutter build ios --release
 - **Offline Mode**: Work without a connection and sync later.
 - **More Dashboard Analytics**: More sales performance charts.
 - **Barcode in Quotations**: Scan products straight into a quotation, and scan several in a row.
+
+##  Contributing
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ##  License
 See the [LICENSE](LICENSE) file for the main license and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for details on included dependencies and their respective licenses.

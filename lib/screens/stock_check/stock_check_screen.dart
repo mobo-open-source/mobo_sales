@@ -28,6 +28,7 @@ import 'inventory_details_screen.dart';
 import '../../services/odoo_error_handler.dart';
 import '../../widgets/empty_state_widget.dart';
 
+/// Search for products and see the stock on hand of each variant.
 class StockCheckPage extends StatefulWidget {
   const StockCheckPage({super.key});
 
@@ -113,8 +114,10 @@ class _StockCheckPageState extends State<StockCheckPage> {
                       imageUrl: imageUrl,
                       httpHeaders: _sessionId != null
                           ? {
-                              "Cookie": "session_id=$_sessionId",
+                              "Cookie":
+                                  "session_id=${OdooSessionManager.latestSessionId(_sessionId!.id)}",
                               "User-Agent": DeviceUserAgent.value,
+                              ...OdooSessionManager.keepSessionIdHeaders,
                             }
                           : null,
                       width: 60,
@@ -1640,6 +1643,7 @@ class _StockCheckPageState extends State<StockCheckPage> {
   }
 }
 
+/// Placeholder shown while a product's variants are loading.
 class VariantsDialogShimmer extends StatelessWidget {
   const VariantsDialogShimmer({super.key});
 

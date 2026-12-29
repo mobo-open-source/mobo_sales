@@ -12,6 +12,7 @@ import 'permission_service.dart';
 import '../utils/invoice_payment_rules.dart';
 import '../utils/odoo_date.dart';
 
+/// One payment method Odoo offers for a journal.
 class PaymentMethodData {
   final int id;
   final String name;
@@ -38,6 +39,8 @@ class PaymentMethodData {
   }
 }
 
+/// What to do with a payment beyond its amount: memo, difference and
+/// reconciliation.
 class PaymentOptions {
   final String memo;
   final PaymentDifferenceHandling differenceHandling;
@@ -52,8 +55,10 @@ class PaymentOptions {
   });
 }
 
+/// Whether the difference to the amount due stays open or is written off.
 enum PaymentDifferenceHandling { keepOpen, writeOff }
 
+/// The account and label a payment difference is written off to.
 class WriteOffConfig {
   final int accountId;
   final String label;
@@ -61,6 +66,7 @@ class WriteOffConfig {
   WriteOffConfig({required this.accountId, required this.label});
 }
 
+/// The outcome of registering a payment.
 class PaymentResult {
   final bool success;
   final Payment? payment;
@@ -77,8 +83,10 @@ class PaymentResult {
   });
 }
 
+/// The kind of a [PaymentError].
 enum PaymentErrorType { network, validation, sync, reconciliation, unknown }
 
+/// What the user can do about a [PaymentError].
 enum PaymentErrorAction { retry, correct, refresh, contact }
 
 /// One alert of Odoo's Pay wizard (`account.payment.register
@@ -161,6 +169,7 @@ class PaymentPreview {
   });
 }
 
+/// How this Odoo database treats a payment that has just been recorded.
 class OdooPaymentBehavior {
   final bool marksAsPaidDirectly;
   final bool requiresReconciliation;
@@ -185,6 +194,7 @@ class OdooPaymentBehavior {
   }
 }
 
+/// A failed payment, with the message and the action to offer.
 class PaymentError extends Error {
   final PaymentErrorType type;
   final String message;
@@ -272,6 +282,7 @@ class _PaymentProgress {
   int? newestPaymentBefore;
 }
 
+/// Reads payment methods and registers payments in Odoo.
 class PaymentService {
   static const Duration _defaultTimeout = Duration(seconds: 45);
   static const Duration _extendedTimeout = Duration(seconds: 60);

@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'odoo_session_manager.dart';
+
 /// Odoo accepted the password, but the account also needs its two-factor
 /// code.
 ///
@@ -70,6 +72,10 @@ class OdooServerDatabase {
 
   static const _timeout = Duration(seconds: 20);
 
+  /// For the check of an address while it is being typed: the whole of it,
+  /// the answer included.
+  static const _checkTimeout = Duration(seconds: 15);
+
   static const _wrongCredentials =
       'Incorrect email or password. Please check your login credentials.';
 
@@ -94,7 +100,7 @@ class OdooServerDatabase {
       final page = await _send(
         httpClient,
         http.Request('GET', Uri.parse('${_base(serverUrl)}/web/login')),
-      );
+      ).timeout(_checkTimeout);
       return page.statusCode == 200 && _csrfToken(page.body) != null;
     } catch (_) {
       return false;
@@ -371,6 +377,7 @@ class OdooServerDatabase {
       http.Request('POST', Uri.parse(url))
         ..headers['Content-Type'] = 'application/json'
         ..headers['Cookie'] = 'session_id=$sessionId'
+        ..headers.addAll(OdooSessionManager.keepSessionIdHeaders)
         ..body = jsonEncode({
           'jsonrpc': '2.0',
           'method': 'call',

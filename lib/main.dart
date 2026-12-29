@@ -77,6 +77,7 @@ Future<void> main() async {
   );
 }
 
+/// The root of the app: theme, routes and the shared providers' consumers.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -121,6 +122,8 @@ class MyApp extends StatelessWidget {
   }
 }
 
+/// Prepares the app's services behind a loading screen, then opens the
+/// first screen.
 class AppEntryPoint extends StatefulWidget {
   const AppEntryPoint({super.key});
 
@@ -181,13 +184,17 @@ class AppEntryPointState extends State<AppEntryPoint> {
 
       await _initializeServices();
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMessage = 'Failed to initialize app. Please try again.';
       });
     } finally {
-      setState(() {
-        _isInitializing = false;
-      });
+      // An ended session may have opened the sign-in screen by now.
+      if (mounted) {
+        setState(() {
+          _isInitializing = false;
+        });
+      }
     }
   }
 
@@ -248,20 +255,22 @@ class AppEntryPointState extends State<AppEntryPoint> {
     }
   }
 
+  /// Prepares what the first screen needs. A server that fails or says nothing
+  /// keeps nobody out: the app opens as usual, and what is not ready by then
+  /// goes on in the background.
   Future<void> _initializeServices() async {
+    final connectivity = context.read<ConnectivityService>();
+    final session = context.read<SessionService>();
+    final companies = context.read<CompanyProvider>();
+    await _waitFor(connectivity.initialize(), const Duration(seconds: 10));
+    await _waitFor(session.initialize(), const Duration(seconds: 15));
+    await _waitFor(companies.initialize(), const Duration(seconds: 5));
+  }
+
+  Future<void> _waitFor(Future<void> work, Duration limit) async {
     try {
-      await context.read<ConnectivityService>().initialize().timeout(
-        const Duration(seconds: 10),
-      );
-      await context.read<SessionService>().initialize().timeout(
-        const Duration(seconds: 15),
-      );
-      await context.read<CompanyProvider>().initialize().timeout(
-        const Duration(seconds: 15),
-      );
-    } catch (e) {
-      throw Exception('Service initialization failed: $e');
-    }
+      await work.timeout(limit);
+    } catch (_) {}
   }
 
   Future<void> _retryInitialization() async {
@@ -456,6 +465,8 @@ class AppEntryPointState extends State<AppEntryPoint> {
   }
 }
 
+/// Hook for permissions asked at start-up. Each feature asks for its own
+/// when it is used, so there is nothing to ask here.
 class PermissionManager {
   PermissionManager();
 

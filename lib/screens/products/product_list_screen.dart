@@ -40,6 +40,7 @@ import '../../widgets/create_action_gate.dart';
 import '../../utils/group_labels.dart';
 import '../../utils/odoo_date.dart';
 
+/// The product catalog, with search, filters, barcode and voice search.
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
 
@@ -3991,6 +3992,7 @@ class ProductListScreenState extends State<ProductListScreen>
   }
 }
 
+/// Fades in an image that is already in memory.
 class _FadeInMemoryImage extends StatefulWidget {
   final Uint8List bytes;
 
@@ -4038,6 +4040,7 @@ class _FadeInMemoryImageState extends State<_FadeInMemoryImage> {
   }
 }
 
+/// Placeholder shown while a product's variants are loading.
 class VariantsDialogShimmer extends StatelessWidget {
   const VariantsDialogShimmer({super.key});
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../models/invoice.dart';
 
+/// Badge with an invoice's payment status in Odoo's colours.
 class EnhancedPaymentStatusBadge extends StatelessWidget {
   final Invoice invoice;
   final bool showIcon;
@@ -190,6 +191,7 @@ class EnhancedPaymentStatusBadge extends StatelessWidget {
   }
 }
 
+/// Bar that shows how much of an invoice has been paid.
 class PaymentProgressIndicator extends StatelessWidget {
   final Invoice invoice;
   final double height;
@@ -297,6 +299,7 @@ class PaymentProgressIndicator extends StatelessWidget {
   }
 }
 
+/// Card with an invoice's total, the amount paid and the amount due.
 class PaymentStatusCard extends StatelessWidget {
   final Invoice invoice;
   final VoidCallback? onPaymentTap;

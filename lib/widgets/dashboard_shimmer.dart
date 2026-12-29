@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+/// Placeholders shown while the dashboard is loading.
 class DashboardShimmer {
   static Widget buildMetricCardShimmer(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;

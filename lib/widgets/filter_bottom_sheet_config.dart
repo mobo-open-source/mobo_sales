@@ -1,3 +1,4 @@
+/// The filters a list offers in its filter sheet.
 class FilterConfig {
   final Map<String, String> filterOptions;
   final bool Function(String, Set<String>)? isFilterDisabled;
@@ -14,6 +15,7 @@ class FilterConfig {
   });
 }
 
+/// The group-by choices a list offers in its filter sheet.
 class GroupByConfig {
   final Map<String, String> groupByOptions;
   final String groupByLabel;
@@ -26,6 +28,7 @@ class GroupByConfig {
   });
 }
 
+/// What the filter sheet calls when filters are applied or cleared.
 class FilterAndGroupByCallbacks {
   final Future<void> Function() onClearAll;
   final Future<void> Function(Map<String, dynamic> state) onApply;

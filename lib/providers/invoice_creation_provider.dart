@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -20,6 +19,7 @@ import '../services/odoo_session_manager.dart';
 import '../services/review_service.dart';
 import '../utils/odoo_date.dart';
 
+/// State of the invoice form: customer, sale order, lines and taxes.
 class CreateInvoiceProvider with ChangeNotifier {
   bool _isLoading = false;
   bool _isLoadingCustomers = false;
@@ -297,11 +297,7 @@ class CreateInvoiceProvider with ChangeNotifier {
         return contact;
       }
       return null;
-    } catch (e, stackTrace) {
-      log(
-        'Error fetching customer by ID $partnerId: $e',
-        stackTrace: stackTrace,
-      );
+    } catch (e) {
       return null;
     }
   }
@@ -427,12 +423,7 @@ class CreateInvoiceProvider with ChangeNotifier {
     try {
       final result = await _invoiceService.fetchSaleOrderDetails(saleOrderId);
       return result;
-    } catch (e, stackTrace) {
-      log(
-        'Error fetching sale order details: $e',
-        error: e,
-        stackTrace: stackTrace,
-      );
+    } catch (e) {
       rethrow;
     }
   }
@@ -604,12 +595,7 @@ class CreateInvoiceProvider with ChangeNotifier {
       }
 
       notifyListeners();
-    } catch (e, stackTrace) {
-      log(
-        'Error fetching sale order lines: $e',
-        error: e,
-        stackTrace: stackTrace,
-      );
+    } catch (e) {
       rethrow;
     }
   }
@@ -1128,8 +1114,8 @@ class CreateInvoiceProvider with ChangeNotifier {
   Future<void> _linkToSaleOrder(int saleOrderId, int invoiceId) async {
     try {
       await _invoiceService.linkInvoiceToSaleOrder(saleOrderId, invoiceId);
-    } catch (e) {
-      log('Linking invoice $invoiceId to sale order $saleOrderId failed: $e');
+    } catch (_) {
+      // Only the link is missing; the invoice itself was created.
     }
   }
 

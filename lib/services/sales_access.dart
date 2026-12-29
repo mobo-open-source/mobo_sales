@@ -43,6 +43,8 @@ typedef SalesRpc =
       List<dynamic> args,
     );
 
+/// Checks that the Sales app is installed and that the user belongs to the
+/// Sales group.
 class SalesAccess {
   const SalesAccess._();
 

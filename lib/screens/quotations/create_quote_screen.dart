@@ -50,6 +50,7 @@ class QuoteSaved {
   final bool noteIsWarning;
 }
 
+/// Form to create a quotation or edit an existing one.
 class CreateQuoteScreen extends StatefulWidget {
   final Contact? customer;
   final Map<String, dynamic>? quotationToEdit;
@@ -3591,6 +3592,7 @@ class _CreateQuoteScreenState extends State<CreateQuoteScreen>
   }
 }
 
+/// One editable line of the quotation form.
 class _QuoteLineItem extends StatefulWidget {
   final Map<String, dynamic> line;
   final int index;
@@ -3811,6 +3813,7 @@ class _QuoteLineItemState extends State<_QuoteLineItem> {
   }
 }
 
+/// Asks for the quantity of the chosen product.
 class QuantityDialog extends StatefulWidget {
   final Map<String, dynamic> product;
   final Function(double, double) onConfirm;

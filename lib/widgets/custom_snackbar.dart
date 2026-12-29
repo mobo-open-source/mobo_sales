@@ -6,6 +6,7 @@ import '../services/odoo_error_handler.dart';
 
 import '../main.dart' show navigatorKey;
 
+/// What a snackbar reports; decides its icon and colours.
 enum SnackbarType { info, success, warning, error }
 
 /// The app's message bar: a card that slides up from the bottom, stays three
@@ -345,6 +346,7 @@ class _SnackbarCardState extends State<_SnackbarCard>
   }
 }
 
+/// Icon and colours of one [SnackbarType].
 class _SnackbarColors {
   final IconData icon;
   final Color iconColor;

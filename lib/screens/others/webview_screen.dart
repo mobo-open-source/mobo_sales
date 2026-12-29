@@ -4,6 +4,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+/// Shows a web page under the app's own title bar.
 class WebViewScreen extends StatefulWidget {
   final String url;
   final String title;

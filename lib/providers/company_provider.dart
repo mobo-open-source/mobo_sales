@@ -171,8 +171,9 @@ class CompanyProvider extends ChangeNotifier {
               if (recoveredId > 0) {
                 effectiveUserId = recoveredId;
 
-                await OdooSessionManager.updateSession(
-                  session.copyWith(userId: effectiveUserId),
+                await OdooSessionManager.rememberUserId(
+                  session,
+                  effectiveUserId,
                 );
               }
             }

@@ -13,7 +13,6 @@ import '../../services/invoice_service.dart';
 import '../../services/session_service.dart';
 import '../../shared/widgets/mobo/mobo_bottom_action_bar.dart';
 import '../../shared/widgets/mobo/mobo_dialog_buttons.dart';
-import '../../shared/widgets/mobo/mobo_option.dart';
 import '../../shared/widgets/mobo/mobo_select_field.dart';
 import '../../widgets/custom_snackbar.dart';
 import '../../widgets/loading_dialog.dart';
@@ -44,6 +43,8 @@ import '../../models/quote.dart';
 import '../../services/odoo_session_manager.dart';
 import '../../utils/odoo_date.dart';
 
+/// Form to create an invoice, from a sale order or from scratch, or to edit
+/// one.
 class CreateInvoiceScreen extends StatefulWidget {
   final Contact? customer;
   final Map<String, dynamic>? invoiceToEdit;
@@ -3648,6 +3649,7 @@ class _CreateInvoiceScreenState extends State<CreateInvoiceScreen>
   }
 }
 
+/// Bottom sheet to choose a product for an invoice line.
 class _ProductSelectionSheet extends StatefulWidget {
   final Function(Product, double, double) onProductSelected;
   final String? initialSearchQuery;
@@ -4302,6 +4304,7 @@ class _ProductSelectionSheetState extends State<_ProductSelectionSheet> {
   }
 }
 
+/// One editable line of the invoice form.
 class _InvoiceLineItem extends StatefulWidget {
   final Map<String, dynamic> line;
   final int index;
@@ -4550,6 +4553,7 @@ class __InvoiceLineItemState extends State<_InvoiceLineItem> {
   }
 }
 
+/// Asks for the quantity of the chosen product.
 class QuantityDialog extends StatefulWidget {
   final Product product;
   final Function(double, double) onConfirm;
@@ -4821,6 +4825,7 @@ class _QuantityDialogState extends State<QuantityDialog> {
   }
 }
 
+/// Fades in an image that is already in memory.
 class _FadeInMemoryImage extends StatefulWidget {
   final Uint8List bytes;
 

@@ -20,6 +20,7 @@ import 'package:mobo_sales/utils/app_theme.dart';
 import 'widgets/lazy_load_indexed_stack.dart';
 import 'widgets/app_update_alert.dart';
 
+/// The signed-in shell: the bottom navigation bar and the main tabs.
 class HomeScaffold extends StatefulWidget {
   const HomeScaffold({super.key});
 

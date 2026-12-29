@@ -305,6 +305,7 @@ List<dynamic> partnerCompanyLeaf(String query, int generation) {
       : ['parent_id.name', 'ilike', query];
 }
 
+/// Reads and writes customers in Odoo.
 class CustomerService {
   static CustomerService? _instance;
   static CustomerService get instance => _instance ??= CustomerService._();

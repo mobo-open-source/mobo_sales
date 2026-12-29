@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'package:hugeicons/hugeicons.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,8 +25,10 @@ import 'totp_page.dart';
 import '../../widgets/access_denied_dialog.dart';
 import '../../utils/database_expiry.dart';
 
+/// The steps of adding an account.
 enum AddAccountStep { server, credentials }
 
+/// Adds another account next to the one in use.
 class AddAccountScreen extends StatefulWidget {
   const AddAccountScreen({super.key});
 
@@ -69,6 +73,15 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
   List<String> _urlHistory = [];
   Timer? _debounceTimer;
 
+  /// The database of the account in use, or the one chosen last: selected
+  /// again if the server that is checked lists it.
+  String? _preferredDatabase;
+
+  /// Counts the server checks, and the edits that outdate one. The address is
+  /// checked while it is being typed, and a check of a half-typed one can fail
+  /// long after the full address was found: only the latest may report.
+  int _serverCheck = 0;
+
   @override
   void initState() {
     super.initState();
@@ -88,7 +101,8 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
       });
     }
 
-    if (currentSession != null) {
+    // Not over an address that was typed while the settings were read.
+    if (currentSession != null && mounted && _urlController.text.isEmpty) {
       String cleanUrl = currentSession.serverUrl;
       String protocol = 'https://';
 
@@ -100,16 +114,33 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         cleanUrl = cleanUrl.substring(7);
       }
 
-      if (mounted) {
-        setState(() {
-          _selectedProtocol = protocol;
-          _urlController.text = cleanUrl;
-          _selectedDatabase = currentSession.database;
-        });
+      setState(() {
+        _selectedProtocol = protocol;
+        _urlController.text = cleanUrl;
+        _preferredDatabase = currentSession.database;
+      });
 
-        _validateUrlAndFetchDatabases();
-      }
+      _validateUrlAndFetchDatabases();
     }
+  }
+
+  /// Call on every edit of the address and on every http/https change: what was
+  /// found for the address before no longer counts, nor does a check that is
+  /// still running for it. Next stays off until the new address is found.
+  void _clearCheckedServer() {
+    _debounceTimer?.cancel();
+    _serverCheck++;
+    setState(() {
+      _isLoadingDatabases = false;
+      _databases = [];
+      _selectedDatabase = null;
+      _serverPicksDatabase = false;
+      _databaseSettled = false;
+      _dbInfoMessage = null;
+      _dbHasError = false;
+      _errorMessage = null;
+      _inlineError = null;
+    });
   }
 
   @override
@@ -138,15 +169,13 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
   void _setUrlFromFullUrl(String fullUrl) {
     final protocol = _extractProtocol(fullUrl);
     final domain = _extractDomain(fullUrl);
+    _clearCheckedServer();
     setState(() {
       _selectedProtocol = protocol;
       _urlController.text = domain;
       _urlHasError = domain.trim().isEmpty;
-      _dbHasError = false;
-      _errorMessage = null;
       _shouldValidate = false;
     });
-    _debounceTimer?.cancel();
     if (domain.trim().isNotEmpty && _isValidUrl(domain.trim())) {
       _validateUrlAndFetchDatabases();
     }
@@ -217,179 +246,135 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
   }
 
   Future<void> _validateUrlAndFetchDatabases() async {
+    if (!mounted) return;
+    _clearCheckedServer();
+    final check = _serverCheck;
+    bool outdated() => !mounted || check != _serverCheck;
     final trimmedUrl = _urlController.text.trim();
 
-    if (trimmedUrl.isEmpty) {
-      setState(() {
-        _databases.clear();
-        _selectedDatabase = null;
-        _serverPicksDatabase = false;
-        _databaseSettled = false;
-        _errorMessage = null;
-        _isLoadingDatabases = false;
-      });
-      return;
-    }
+    if (trimmedUrl.isEmpty) return;
 
     if (!_isValidUrl(trimmedUrl)) {
-      setState(() {
-        _databases.clear();
-        _selectedDatabase = null;
-        _serverPicksDatabase = false;
-        _databaseSettled = false;
-        _errorMessage = 'Please enter a valid server URL';
-        _isLoadingDatabases = false;
-      });
+      setState(() => _errorMessage = 'Please enter a valid server URL');
       return;
     }
 
-    if (!mounted) return;
-
-    setState(() {
-      _isLoadingDatabases = true;
-      _errorMessage = null;
-      _databases.clear();
-      _serverPicksDatabase = false;
-      _databaseSettled = false;
-    });
+    setState(() => _isLoadingDatabases = true);
+    final baseUrl = _normalizeUrl(trimmedUrl);
 
     try {
-      final baseUrl = _normalizeUrl(trimmedUrl);
+      final databases = await OdooApiService().listDatabasesForUrl(baseUrl);
+      if (outdated()) return;
 
-      final databases = await OdooApiService()
-          .listDatabasesForUrl(baseUrl)
-          .timeout(
-            const Duration(seconds: 15),
-            onTimeout: () {
-              throw Exception(
-                'Connection timeout. Please check your internet connection.',
-              );
-            },
-          );
+      if (databases.isEmpty) {
+        await _findHiddenDatabase(
+          baseUrl,
+          'This server does not expose the database list and no default database could be detected.',
+          outdated,
+        );
+        return;
+      }
 
-      if (!mounted) return;
-
-      final previousSelected = _selectedDatabase;
       setState(() {
         _databases = databases;
         _isLoadingDatabases = false;
         _urlHasError = false;
-        if (_databases.isEmpty) {
-          _selectedDatabase = null;
-          _errorMessage = null;
-        } else {
-          if (previousSelected != null &&
-              _databases.contains(previousSelected)) {
-            _selectedDatabase = previousSelected;
-          } else {
-            _selectedDatabase = _databases.first;
-          }
-          _errorMessage = null;
-        }
+        _selectedDatabase = databases.contains(_preferredDatabase)
+            ? _preferredDatabase
+            : databases.first;
       });
-
-      if (mounted && _databases.isEmpty) {
-        final defaultDb = await OdooApiService.getDefaultDatabase(baseUrl);
-        if (!mounted) return;
-        if ((defaultDb == null || defaultDb.isEmpty) &&
-            (await _useServerPickedDatabase(baseUrl) ||
-                await _useRememberedDatabase(baseUrl))) {
-          return;
-        }
-        if (!mounted) return;
-        setState(() {
-          if (defaultDb != null && defaultDb.isNotEmpty) {
-            _databases = [defaultDb];
-            _selectedDatabase = defaultDb;
-            _errorMessage = null;
-            _databaseSettled = true;
-            _dbInfoMessage = null;
-          } else {
-            _selectedDatabase = null;
-            _errorMessage =
-                'This server does not expose the database list and no default database could be detected.';
-            _dbInfoMessage = null;
-          }
-        });
-      }
     } catch (e) {
-      if (!mounted) return;
-      final errStr = e.toString();
-      String errorMessage =
-          'Could not connect to server. Please check the URL and try again.';
-
-      if (errStr.contains('timeout') || errStr.contains('Connection timeout')) {
-        errorMessage =
-            'Connection timeout. Please check your internet connection and try again.';
-      } else if (errStr.contains('404') || errStr.contains('not found')) {
-        errorMessage = 'Server not found. Please verify the URL is correct.';
-      } else if (errStr.toLowerCase().contains('failed host lookup') ||
-          errStr.toLowerCase().contains('nodename nor servname') ||
-          errStr.toLowerCase().contains('no address associated')) {
-        errorMessage =
-            'Server not found. Please check the server address for typos.';
-      } else if (errStr.contains('connection') ||
-          errStr.contains('network') ||
-          errStr.contains('SocketException')) {
-        errorMessage =
-            'Unable to connect to server. Check URL and network connection.';
-      } else if (errStr.contains('FormatException') ||
-          errStr.contains('Invalid')) {
-        errorMessage = 'Invalid server URL format. Please check and try again.';
-      } else if (errStr.contains('ACCESS_DENIED_DB_LIST')) {
-        // Odoo's own words for a hidden list with no database it picks.
-        errorMessage =
-            'The database manager has been disabled by the administrator';
-      }
-
-      final baseUrl = _normalizeUrl(trimmedUrl);
-      final defaultDb = await OdooApiService.getDefaultDatabase(baseUrl);
-      if (!mounted) return;
-      // A hidden list may still have a database the server picks, or one
-      // remembered for it, as an empty one may above.
-      if ((defaultDb == null || defaultDb.isEmpty) &&
-          errStr.contains('ACCESS_DENIED_DB_LIST') &&
-          (await _useServerPickedDatabase(baseUrl) ||
-              await _useRememberedDatabase(baseUrl))) {
-        return;
-      }
-      if (!mounted) return;
-      if (defaultDb != null && defaultDb.isNotEmpty) {
-        setState(() {
-          _isLoadingDatabases = false;
-          _databases = [defaultDb];
-          _selectedDatabase = defaultDb;
-          _errorMessage = null;
-          _databaseSettled = true;
-          _dbInfoMessage = null;
-        });
+      if (outdated()) return;
+      if (e.toString().contains('ACCESS_DENIED_DB_LIST')) {
+        await _findHiddenDatabase(
+          baseUrl,
+          // Odoo's own words for a hidden list with no database it picks.
+          'The database manager has been disabled by the administrator',
+          outdated,
+        );
+      } else if (e is http.ClientException && e is! SocketException) {
+        // The connection was dropped, as some proxies do for the database
+        // pages only: the sign-in page may still answer.
+        await _findHiddenDatabase(baseUrl, _describeServerError(e), outdated);
       } else {
         setState(() {
           _isLoadingDatabases = false;
-          _databases.clear();
-          _selectedDatabase = null;
-          _errorMessage = errorMessage;
-          _dbInfoMessage = null;
+          _errorMessage = _describeServerError(e);
         });
       }
     }
   }
 
-  /// Whether [baseUrl] picks its own database although it hides the list.
-  /// If so, the database field is hidden, unless the address has changed
-  /// meanwhile: the check for the new one decides then.
-  Future<bool> _useServerPickedDatabase(String baseUrl) async {
+  /// What to tell the user about a server that could not be reached.
+  String _describeServerError(Object error) {
+    if (error is TimeoutException) {
+      return 'Connection timeout. Please check your internet connection and try again.';
+    }
+    if (error is TlsException) {
+      // Most often https:// for a server that only speaks http.
+      return 'SSL connection failed. Try using HTTP instead of HTTPS or contact your administrator.';
+    }
+    final text = error.toString().toLowerCase();
+    if (text.contains('failed host lookup') ||
+        text.contains('nodename nor servname') ||
+        text.contains('no address associated')) {
+      return 'Server not found. Please check the server address for typos.';
+    }
+    if (error is SocketException) {
+      return 'Unable to connect to server. Check URL and network connection.';
+    }
+    return 'Could not connect to server. Please check the URL and try again.';
+  }
+
+  /// Looks for the database of a server that hides its list or sends an empty
+  /// one: its name if the server gives it away, the server's own choice, or the
+  /// one last signed into on it. Says [otherwise] when there is none, and
+  /// nothing at all once the check is [outdated].
+  Future<void> _findHiddenDatabase(
+    String baseUrl,
+    String otherwise,
+    bool Function() outdated,
+  ) async {
     // Checked over the same client the sign-in itself uses, so this mode is
     // only offered where that sign-in can go through.
-    if (!await OdooServerDatabase.serverPicksDatabase(
+    final serverPicks = OdooServerDatabase.serverPicksDatabase(
       baseUrl,
       client: OdooSessionManager.ioClient,
-    )) {
-      return false;
+    );
+    final defaultDb = await OdooApiService.findHiddenDatabase(
+      baseUrl,
+      serverPicks,
+    );
+    if (outdated()) return;
+    if (defaultDb != null && defaultDb.isNotEmpty) {
+      setState(() {
+        _isLoadingDatabases = false;
+        _databases = [defaultDb];
+        _selectedDatabase = defaultDb;
+        _databaseSettled = true;
+      });
+      return;
     }
-    if (!mounted || _normalizeUrl(_urlController.text.trim()) != baseUrl) {
-      return true;
+    if (await _useServerPickedDatabase(serverPicks, outdated) ||
+        await _useRememberedDatabase(baseUrl, outdated)) {
+      return;
     }
+    if (outdated()) return;
+    setState(() {
+      _isLoadingDatabases = false;
+      _errorMessage = otherwise;
+    });
+  }
+
+  /// Hides the database field when [serverPicks] says that the server picks its
+  /// own database although it hides the list, unless the check is [outdated] by
+  /// then: the one for the new address decides. Returns whether it picks one.
+  Future<bool> _useServerPickedDatabase(
+    Future<bool> serverPicks,
+    bool Function() outdated,
+  ) async {
+    if (!await serverPicks) return false;
+    if (outdated()) return true;
     setState(() {
       _isLoadingDatabases = false;
       _databases.clear();
@@ -405,13 +390,15 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
   /// Settles on the database last signed into on [baseUrl]'s server, as a
   /// browser falls back to the one in its session cookie. Only for a server
   /// that hides its list and picks no database itself. Returns whether there
-  /// was one; a changed address is left to the check for the new one.
-  Future<bool> _useRememberedDatabase(String baseUrl) async {
+  /// was one; once the check is [outdated], the one for the new address
+  /// decides.
+  Future<bool> _useRememberedDatabase(
+    String baseUrl,
+    bool Function() outdated,
+  ) async {
     final remembered = await OdooServerDatabase.rememberedDatabase(baseUrl);
     if (remembered == null) return false;
-    if (!mounted || _normalizeUrl(_urlController.text.trim()) != baseUrl) {
-      return true;
-    }
+    if (outdated()) return true;
     setState(() {
       _isLoadingDatabases = false;
       _databases = [remembered];
@@ -771,10 +758,11 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                     _validateUrlAndFetchDatabases();
                   },
                   onChanged: (value) {
-                    _debounceTimer?.cancel();
+                    // An edit takes effect at once: Next must never go on with
+                    // the server before.
+                    _clearCheckedServer();
                     setState(() {
                       _urlHasError = false;
-                      _errorMessage = null;
                     });
 
                     _debounceTimer = Timer(
@@ -800,6 +788,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                       : (String? newValue) {
                           setState(() {
                             _selectedDatabase = newValue;
+                            _preferredDatabase = newValue;
                             _dbHasError =
                                 (newValue == null || newValue.isEmpty);
                             _errorMessage = null;

@@ -6,6 +6,8 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:mobo_sales/utils/app_theme.dart';
 import '../models/contact.dart';
 
+/// One customer in a list, with photo, contact details and an optional
+/// menu.
 class CustomerListTile extends StatelessWidget {
   final Contact contact;
   final VoidCallback? onTap;

@@ -21,6 +21,8 @@ import '../utils/guarded_action.dart';
 import '../utils/group_labels.dart';
 import '../utils/odoo_date.dart';
 
+/// State of the quotation list and of the quotation being edited: lines,
+/// taxes, filters and paging.
 class QuotationProvider with ChangeNotifier {
   final QuotationService _quotationService;
   final ConnectivityService _connectivityService;
@@ -2668,6 +2670,7 @@ class QuotationProvider with ChangeNotifier {
   }
 }
 
+/// Adds [capitalize] to text.
 extension StringExtension on String {
   String capitalize() {
     return isNotEmpty ? '${this[0].toUpperCase()}${substring(1)}' : this;

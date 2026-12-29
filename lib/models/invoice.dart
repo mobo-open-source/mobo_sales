@@ -3,6 +3,7 @@ import '../utils/odoo_date.dart';
 import '../utils/invoice_name.dart';
 import 'payment.dart';
 
+/// Odoo's `payment_state` of an invoice.
 enum OdooInvoicePaymentState {
   notPaid,
   inPayment,

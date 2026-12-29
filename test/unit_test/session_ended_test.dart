@@ -19,6 +19,9 @@ class _FakeOdoo {
   _Answer callKw = _Answer.ok;
   _Answer sessionInfo = _Answer.ok;
 
+  /// Whether `/web/health` says the server and its database are up.
+  bool healthy = true;
+
   /// `Set-Cookie` header for `call_kw` answers.
   String? setCookie;
 
@@ -53,6 +56,11 @@ class _FakeOdoo {
         'name': 'Sales User',
         'server_version': '19.0',
       });
+    }
+    if (path == '/web/health') {
+      if (healthy) return _json(request, {'status': 'pass'});
+      request.response.statusCode = 500;
+      return request.response.close();
     }
     if (path.endsWith('/web/dataset/call_kw')) {
       final answer = callKw;
@@ -219,6 +227,27 @@ void main() {
         expect(endedCalls, 1);
       },
     );
+
+    test('a 404 page while the database server is down keeps the user in',
+        () async {
+      odoo.callKw = _Answer.notFoundPage;
+      odoo.sessionInfo = _Answer.notFoundPage;
+      odoo.healthy = false;
+
+      await expectLater(
+        OdooSessionManager.safeCallKwWithoutCompany({
+          'model': 'res.users',
+          'method': 'read',
+          'args': [
+            [2],
+            ['id'],
+          ],
+          'kwargs': {},
+        }),
+        throwsA(isA<http.ClientException>()),
+      );
+      expect(endedCalls, 0);
+    });
 
     test('concurrent failures ask the server once and sign out once', () async {
       odoo.callKw = _Answer.sessionExpired;

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/invoice.dart';
 import '../models/payment.dart';
 
+/// Tells the user that an invoice's payments still have to be reconciled in
+/// Odoo.
 class ReconciliationIndicator extends StatelessWidget {
   final Invoice invoice;
   final bool showDetails;

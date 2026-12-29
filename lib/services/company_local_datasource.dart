@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Keeps each account's companies on the device for use without a
+/// connection.
 class CompanyLocalDataSource {
   static const String _companiesKey = 'cached_companies';
 

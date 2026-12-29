@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../providers/login_provider.dart';
 import 'credentials_screen.dart';
 import 'login_layout.dart';
 
+/// First sign-in step: the server address and its database.
 class ServerSetupScreen extends StatefulWidget {
   final bool isAddingAccount;
 
@@ -127,26 +127,23 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                     controller: provider.urlController,
                     suggestions: provider.previousUrls,
                     onSuggestionSelected: (String selection) {
+                      _urlDebounce?.cancel();
                       provider.setUrlFromFullUrl(selection);
+                      provider.clearSettledDatabase();
 
                       final domain = provider.extractDomain(selection);
 
                       setState(() {
                         urlHasError = domain.isEmpty;
+                        dbHasError = false;
+                        inlineError = null;
+                        _shouldValidate = false;
                       });
+                      provider.formKey.currentState?.validate();
 
-                      if (domain.trim().isNotEmpty) {
-                        _urlDebounce?.cancel();
-                        if (!provider.isLoadingDatabases &&
-                            provider.isValidUrl(domain)) {
-                          setState(() {
-                            dbHasError = false;
-                            inlineError = null;
-                            _shouldValidate = false;
-                          });
-                          provider.formKey.currentState?.validate();
-                          provider.fetchDatabaseList();
-                        }
+                      if (domain.trim().isNotEmpty &&
+                          provider.isValidUrl(domain)) {
+                        provider.fetchDatabaseList();
                       }
                     },
                     child: LoginUrlTextField(
@@ -170,12 +167,14 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                         return null;
                       },
                       onChanged: (val) {
+                        // An edit takes effect at once: Next must never go on
+                        // with the server before.
+                        provider.clearSettledDatabase();
                         final newUrlHasError = val.isEmpty;
                         if (urlHasError != newUrlHasError ||
                             dbHasError ||
                             inlineError != null ||
                             _shouldValidate) {
-                          provider.errorMessage = null;
                           setState(() {
                             urlHasError = newUrlHasError;
                             dbHasError = false;
@@ -203,8 +202,6 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                                   provider.formKey.currentState?.validate();
                                 }
                                 provider.fetchDatabaseList();
-                              } else {
-                                provider.resetSettledDatabase();
                               }
                             },
                           );
@@ -212,11 +209,16 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                       },
                       onProtocolChanged: (protocol) {
                         provider.setProtocol(protocol);
+                        provider.clearSettledDatabase();
+                        setState(() {
+                          dbHasError = false;
+                          inlineError = null;
+                        });
 
+                        _urlDebounce?.cancel();
                         final trimmed = provider.urlController.text.trim();
                         if (trimmed.isNotEmpty &&
                             provider.isValidUrl(trimmed)) {
-                          _urlDebounce?.cancel();
                           _urlDebounce = Timer(
                             const Duration(milliseconds: 300),
                             () {

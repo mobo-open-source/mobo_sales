@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/payment.dart';
 import '../models/invoice.dart';
 
+/// Shows how much of an invoice's payments has been reconciled.
 class ReconciliationStatusBar extends StatelessWidget {
   final List<Payment> payments;
   final Invoice? invoice;
@@ -304,6 +305,8 @@ class ReconciliationStatusBar extends StatelessWidget {
   }
 }
 
+/// Totals of the reconciled and pending payments behind
+/// [ReconciliationStatusBar].
 class ReconciliationData {
   final int totalPayments;
   final int reconciledCount;

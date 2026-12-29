@@ -12,10 +12,10 @@ import '../../services/session_service.dart';
 import '../../services/odoo_server_database.dart';
 import '../../services/odoo_session_manager.dart';
 import '../../services/biometric_context_service.dart';
-import '../../services/sales_access.dart';
 import '../../widgets/access_denied_dialog.dart';
 import '../../utils/database_expiry.dart';
 
+/// Second sign-in step: email and password.
 class CredentialsScreen extends StatefulWidget {
   final String url;
   final String database;

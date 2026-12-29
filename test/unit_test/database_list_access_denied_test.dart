@@ -14,23 +14,20 @@ const _accessDenied =
     'listing."}}}';
 
 /// Answers every request with [body], as a server would with HTTP 200.
+///
+/// The app keeps one client for all its requests, so the answer is read for each
+/// request and not when the client is made.
 class _Server extends HttpOverrides {
-  _Server(this.body);
-
-  final String body;
+  static String body = '';
 
   @override
-  HttpClient createHttpClient(SecurityContext? context) => _Client(body);
+  HttpClient createHttpClient(SecurityContext? context) => _Client();
 }
 
 class _Client implements HttpClient {
-  _Client(this.body);
-
-  final String body;
-
   @override
   Future<HttpClientRequest> openUrl(String method, Uri url) async =>
-      _Request(body);
+      _Request(_Server.body);
 
   /// The rest is property setters and `close()`, none of which matter here.
   @override
@@ -108,12 +105,15 @@ class _Response extends Stream<List<int>> implements HttpClientResponse {
 void main() {
   HttpOverrides? previousOverrides;
 
-  setUp(() => previousOverrides = HttpOverrides.current);
+  setUp(() {
+    previousOverrides = HttpOverrides.current;
+    HttpOverrides.global = _Server();
+  });
   tearDown(() => HttpOverrides.global = previousOverrides);
 
   group('OdooApiService.listDatabasesForUrl', () {
     test('reads a hidden list (`list_db = False`) as access denied', () async {
-      HttpOverrides.global = _Server(_accessDenied);
+      _Server.body = _accessDenied;
 
       await expectLater(
         OdooApiService().listDatabasesForUrl('https://erp.example.com'),
@@ -124,9 +124,7 @@ void main() {
     });
 
     test('still reads a server without databases as an empty list', () async {
-      HttpOverrides.global = _Server(
-        '{"jsonrpc": "2.0", "id": null, "result": []}',
-      );
+      _Server.body = '{"jsonrpc": "2.0", "id": null, "result": []}';
 
       expect(
         await OdooApiService().listDatabasesForUrl('https://erp.example.com'),

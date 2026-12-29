@@ -14,6 +14,7 @@ import '../../services/sales_access.dart';
 import '../../utils/database_expiry.dart';
 import '../../widgets/access_denied_dialog.dart';
 
+/// Signs in to an account with two-factor authentication.
 class TotpPage extends StatefulWidget {
   final String serverUrl;
   final String database;

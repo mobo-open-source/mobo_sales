@@ -28,6 +28,7 @@ import '../../services/odoo_error_handler.dart';
 import '../../widgets/create_action_gate.dart';
 import '../../utils/odoo_date.dart';
 
+/// The quotations and sales orders, with search, filters and grouping.
 class QuotationListScreen extends StatefulWidget {
   final int? customerId;
   final Set<String>? initialFilters;
@@ -2851,6 +2852,7 @@ class _QuotationListScreenState extends State<QuotationListScreen>
       OdooErrorClassifier.isServerUnreachable(error);
 }
 
+/// Says that the list could not be loaded, with a retry button.
 class AccessErrorBanner extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;

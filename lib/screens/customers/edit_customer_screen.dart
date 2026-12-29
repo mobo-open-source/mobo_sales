@@ -30,6 +30,7 @@ import 'package:path/path.dart' as path;
 import '../../utils/guarded_action.dart';
 import '../../utils/customer_error_message.dart';
 
+/// Form to create a customer or edit an existing one.
 class EditCustomerScreen extends StatefulWidget {
   final Contact? contact;
 
