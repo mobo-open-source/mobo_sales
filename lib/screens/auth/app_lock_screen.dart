@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:mobo_sales/services/biometric_service.dart';
 
+/// Covers the app until the user passes the fingerprint or Face ID check.
 class AppLockScreen extends StatefulWidget {
   final VoidCallback? onAuthenticationSuccess;
 
@@ -36,6 +37,16 @@ class _AppLockScreenState extends State<AppLockScreen> {
     });
 
     try {
+      final isAvailable = await BiometricService.isBiometricAvailable();
+      if (!isAvailable) {
+        await BiometricService.setBiometricEnabled(false);
+        if (mounted) {
+          setState(() => _isAuthenticating = false);
+          widget.onAuthenticationSuccess?.call();
+        }
+        return;
+      }
+
       final success = await BiometricService.authenticateWithBiometrics(
         reason: 'Please authenticate to access the MOBO Sales App',
       );
@@ -58,7 +69,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
             _errorMessage = 'Authentication failed or was cancelled';
           });
         }
-      } else {}
+      }
     } catch (e) {
       if (mounted) {
         setState(() {

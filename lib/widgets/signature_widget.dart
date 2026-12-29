@@ -14,6 +14,7 @@ import '../utils/date_picker_utils.dart';
 import 'custom_snackbar.dart';
 import 'signature_capture_dialog.dart';
 
+/// Shows the signature on a quotation, or lets the customer sign it.
 class SignatureWidget extends StatefulWidget {
   final Quote quotation;
   final Function(Map<String, dynamic>) onSignatureUpdated;

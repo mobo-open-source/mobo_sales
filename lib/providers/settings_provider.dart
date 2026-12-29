@@ -554,6 +554,9 @@ class SettingsProvider extends ChangeNotifier {
         'sync_interval',
         'isDarkMode',
         'previous_server_urls',
+        // The database last signed into per server: it outlives a cache
+        // clear, as it outlives logout.
+        'odoo_server_database_remembered',
 
         'isLoggedIn',
         'sessionId',
@@ -605,6 +608,9 @@ class SettingsProvider extends ChangeNotifier {
         'sync_interval',
         'isDarkMode',
         'previous_server_urls',
+        // The database last signed into per server: it outlives a cache
+        // clear, as it outlives logout.
+        'odoo_server_database_remembered',
         'hasSeenGetStarted',
 
         'app_lock_enabled',

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:mobo_sales/utils/app_theme.dart';
 import 'package:video_player/video_player.dart';
+import 'splash_video_frame.dart';
 
+/// Shown while the app starts.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -91,13 +93,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
           if (_isVideoInitialized && _videoController != null)
             Positioned.fill(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _videoController!.value.size.width,
-                  height: _videoController!.value.size.height,
-                  child: VideoPlayer(_videoController!),
-                ),
+              child: SplashVideoFrame(
+                videoSize: _videoController!.value.size,
+                video: () => VideoPlayer(_videoController!),
               ),
             ),
         ],

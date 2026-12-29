@@ -52,6 +52,7 @@ Future<DeliveryLineEdit?> showEditDeliveryLineSheet(
   );
 }
 
+/// Bottom sheet to change the quantity or demand of a delivery line.
 class _EditDeliveryLineSheet extends StatefulWidget {
   const _EditDeliveryLineSheet({
     required this.productName,

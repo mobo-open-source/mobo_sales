@@ -6,6 +6,7 @@ import '../services/odoo_session_manager.dart';
 import '../services/field_validation_service.dart';
 import '../services/permission_service.dart';
 
+/// Reads and writes products, their variants, prices and stock in Odoo.
 class ProductService {
   static final ProductService instance = ProductService._internal();
 

@@ -14,6 +14,7 @@ import '../../widgets/custom_snackbar.dart';
 import '../../widgets/loading_skeletons.dart';
 import '../../utils/odoo_date.dart';
 
+/// How a product has sold over the last months.
 class ProductSalesHistoryScreen extends StatefulWidget {
   final Product product;
 
@@ -934,6 +935,7 @@ class _ProductSalesHistoryScreenState extends State<ProductSalesHistoryScreen> {
   }
 }
 
+/// A product's sales in one month.
 class SalesData {
   final String month;
   final double sales;
@@ -941,6 +943,7 @@ class SalesData {
   SalesData(this.month, this.sales);
 }
 
+/// One figure in the summary of the sales history.
 class _AnalyticsItem {
   final String label;
   final String value;

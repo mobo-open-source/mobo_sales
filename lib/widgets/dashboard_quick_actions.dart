@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:shimmer/shimmer.dart';
 import '../utils/tap_prevention.dart';
 
+/// The dashboard's "Continue Working On" list of recently opened records.
 class RecentItemsWidget extends StatelessWidget {
   final List<Map<String, dynamic>> recentItems;
   final bool isLoading;
@@ -289,6 +290,7 @@ class RecentItemsWidget extends StatelessWidget {
   }
 }
 
+/// The dashboard's suggested next steps.
 class SmartSuggestionsWidget extends StatelessWidget {
   final List<Map<String, dynamic>> suggestions;
   final bool isLoading;

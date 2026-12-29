@@ -6,6 +6,7 @@ import '../services/odoo_error_handler.dart';
 import '../services/invoice_details_service.dart';
 import '../models/invoice.dart';
 
+/// State and actions of the invoice details screen.
 class InvoiceDetailsProvider extends ChangeNotifier {
   Invoice? _invoice;
   bool _isLoading = false;

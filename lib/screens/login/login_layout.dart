@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'dart:async';
 
+/// Background, logo and headings shared by the sign-in screens.
 class LoginLayout extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -183,6 +184,7 @@ class LoginLayout extends StatelessWidget {
   }
 }
 
+/// Text field in the style of the sign-in screens.
 class LoginTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
@@ -267,6 +269,7 @@ class LoginTextField extends StatelessWidget {
   }
 }
 
+/// Dropdown in the style of the sign-in screens.
 class LoginDropdownField extends StatefulWidget {
   final String hint;
   final String? value;
@@ -449,6 +452,7 @@ class _LoginDropdownFieldState extends State<LoginDropdownField> {
   }
 }
 
+/// Shows why a sign-in step failed.
 class LoginErrorDisplay extends StatelessWidget {
   final String? error;
 
@@ -497,6 +501,7 @@ class LoginErrorDisplay extends StatelessWidget {
   }
 }
 
+/// Server address field with the http/https choice.
 class LoginUrlTextField extends StatefulWidget {
   final TextEditingController controller;
   final String hint;
@@ -707,6 +712,7 @@ class _LoginUrlTextFieldState extends State<LoginUrlTextField> {
   }
 }
 
+/// Main button of the sign-in screens, with a loading state.
 class LoginButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
@@ -753,6 +759,7 @@ class LoginButton extends StatelessWidget {
   }
 }
 
+/// Suggests server addresses that were used before.
 class LoginUrlAutocompleteField extends StatefulWidget {
   final TextEditingController controller;
   final List<String> suggestions;

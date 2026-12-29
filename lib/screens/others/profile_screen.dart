@@ -22,6 +22,7 @@ import '../../shared/widgets/mobo/mobo_select_form_field.dart';
 import 'package:mobo_sales/widgets/data_loss_warning_dialog.dart';
 import 'package:mobo_sales/screens/others/profile_details_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mobo_sales/services/device_user_agent.dart';
 import 'package:mobo_sales/services/odoo_session_manager.dart';
 import 'package:mobo_sales/providers/settings_provider.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -35,6 +36,7 @@ import 'package:mobo_sales/screens/login/add_account_screen.dart';
 import 'package:mobo_sales/widgets/circular_image_widget.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:mobo_sales/services/odoo_error_classifier.dart';
+import 'package:mobo_sales/services/odoo_error_handler.dart';
 import 'package:mobo_sales/widgets/connection_status_widget.dart';
 import '../../utils/avatar_cache.dart';
 import '../../widgets/dispose_when_unmounted.dart';
@@ -44,6 +46,7 @@ import 'package:mobo_sales/widgets/access_denied_dialog.dart';
 import 'package:mobo_sales/services/sales_access.dart';
 import 'package:mobo_sales/utils/database_expiry.dart';
 
+/// The user's profile, with the settings and the saved accounts.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -2482,7 +2485,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         userId: userId,
       ),
       httpHeaders: (rowSessionId != null && rowSessionId.isNotEmpty)
-          ? {'Cookie': 'session_id=$rowSessionId'}
+          ? {
+              'Cookie': 'session_id=$rowSessionId',
+              'User-Agent': DeviceUserAgent.value,
+              ...OdooSessionManager.keepSessionIdHeaders,
+            }
           : null,
       fit: BoxFit.cover,
       fadeInDuration: const Duration(milliseconds: 200),
@@ -2598,9 +2605,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           return;
         }
 
-        if (e.toString().toLowerCase().contains('authentication') ||
-            e.toString().toLowerCase().contains('password') ||
-            e.toString().toLowerCase().contains('credentials')) {
+        if (_needsNewSignIn(e)) {
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -2612,10 +2617,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           );
         } else {
-          _showErrorSnackBar('Failed to switch account: ${e.toString()}');
+          _showErrorSnackBar(
+            'Failed to switch account: ${OdooErrorHandler.toSnackbarMessage(e)}',
+          );
         }
       }
     }
+  }
+
+  /// Whether [error] is a refusal of the saved sign-in. A server in trouble
+  /// names passwords and credentials too, in the traceback it sends along, but
+  /// that is an error to show and no reason to ask for the password again.
+  static bool _needsNewSignIn(Object error) {
+    final text = error.toString().toLowerCase();
+    return text.contains('odoo.exceptions.accessdenied') ||
+        text.contains('wrong login/password') ||
+        text.contains('two factor') ||
+        text == 'exception: no password found for account' ||
+        text == 'exception: authentication failed';
   }
 
   Future<void> _removeAccountInProfile(
@@ -2701,7 +2720,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         password = prefs.getString('password_${username}_$database');
       }
 
-      password ??= prefs.getString('password');
+      // Not the password in use: it belongs to another account, and possibly
+      // to another server.
+      password ??= account['password']?.toString();
 
       if (password == null || password.isEmpty) {
         throw Exception('No password found for account');
@@ -2748,6 +2769,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
+/// The list of saved accounts to switch between.
 class _AccountDrawer extends StatelessWidget {
   final SessionService sessionService;
 
@@ -3059,6 +3081,8 @@ class _AccountDrawer extends StatelessWidget {
     bool isCurrent,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    // The account's own session: the active one is for another server.
+    final rowSessionId = account['sessionId']?.toString() ?? '';
 
     String? avatarUrl;
     if (account['url'] != null && account['userId'] != null) {
@@ -3084,10 +3108,11 @@ class _AccountDrawer extends StatelessWidget {
         child: avatarUrl != null
             ? CachedNetworkImage(
                 imageUrl: avatarUrl,
-                httpHeaders: sessionService.currentSession?.sessionId != null
+                httpHeaders: rowSessionId.isNotEmpty
                     ? {
-                        "Cookie":
-                            "session_id=${sessionService.currentSession!.sessionId}",
+                        "Cookie": "session_id=$rowSessionId",
+                        "User-Agent": DeviceUserAgent.value,
+                        ...OdooSessionManager.keepSessionIdHeaders,
                       }
                     : {},
                 width: 44,
@@ -3209,7 +3234,9 @@ class _AccountDrawer extends StatelessWidget {
         password = prefs.getString('password_${username}_$database');
       }
 
-      password ??= prefs.getString('password');
+      // Not the password in use: it belongs to another account, and possibly
+      // to another server.
+      password ??= account['password']?.toString();
 
       if (password == null || password.isEmpty) {
         throw Exception('No password found for account');
@@ -3352,6 +3379,7 @@ class _AccountDrawer extends StatelessWidget {
   }
 }
 
+/// Shows the profile photo full screen.
 class FullImageScreen extends StatefulWidget {
   final Uint8List imageBytes;
   final String? title;

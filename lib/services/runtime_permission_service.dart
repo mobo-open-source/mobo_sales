@@ -4,6 +4,8 @@ import 'package:permission_handler/permission_handler.dart';
 import '../shared/widgets/mobo/mobo_dialog_buttons.dart';
 import '../widgets/custom_snackbar.dart';
 
+/// Asks for microphone, camera and location access, and explains why when
+/// it was refused.
 class RuntimePermissionService {
   static Future<bool> requestMicrophonePermission(
     BuildContext context, {

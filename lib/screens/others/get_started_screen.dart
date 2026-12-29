@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mobo_sales/utils/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Welcome slides shown before the first sign-in.
 class GetStartedScreen extends StatefulWidget {
   const GetStartedScreen({super.key});
 
@@ -43,6 +44,15 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
   ];
 
   int currentIndex = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Decode the slides up front so autoplay never shows a blank page.
+    for (final data in onboardingData) {
+      precacheImage(AssetImage(data['image']!), context, onError: (_, _) {});
+    }
+  }
 
   Future<void> _markGetStartedSeen() async {
     final prefs = await SharedPreferences.getInstance();

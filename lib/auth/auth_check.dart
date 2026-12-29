@@ -11,6 +11,7 @@ import 'package:mobo_sales/widgets/custom_snackbar.dart';
 import 'package:mobo_sales/home_scaffold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Decides what opens first: welcome, sign-in, app lock or the home screen.
 class AuthCheck extends StatefulWidget {
   final bool skipBiometric;
 
@@ -52,9 +53,9 @@ class _AuthCheckState extends State<AuthCheck> {
     });
   }
 
-  /// Lands on the sign-in screen and says there, once, that the database has
-  /// expired. The message waits for the first frame of that screen.
-  void _explainExpiredAndRedirect(bool hasCredentials) {
+  /// Lands on the sign-in screen and says there, once, why the saved session
+  /// cannot be used. The message waits for the first frame of that screen.
+  void _redirectWithMessage(String message, bool hasCredentials) {
     if (_navigated) return;
     _navigated = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -66,11 +67,14 @@ class _AuthCheckState extends State<AuthCheck> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final target = navigatorKey.currentContext;
         if (target != null && target.mounted) {
-          CustomSnackbar.showError(target, DatabaseExpiredException.message);
+          CustomSnackbar.showError(target, message);
         }
       });
     });
   }
+
+  /// How long the server may keep the app from opening, all checks together.
+  static const Duration _checksLimit = Duration(seconds: 15);
 
   Future<Map<String, dynamic>> _checkAuthStatus() async {
     final prefs = await SharedPreferences.getInstance();
@@ -79,35 +83,42 @@ class _AuthCheckState extends State<AuthCheck> {
     final biometricEnabled = prefs.getBool('biometric_enabled') ?? false;
     final hasCredentials = _hasStoredCredentials(prefs);
 
-    // A saved session is not a licence to walk in: the account may have lost its
-    // Sales access, or the database its Sales module, since the last sign-in. A
-    // definite "no" ends the session before any screen of the app is reached;
-    // an unreachable server or an expired session says nothing and changes
-    // nothing.
+    // A saved session is not a licence to walk in: it may have been logged out
+    // in Odoo, the account may have lost its Sales access, or the database its
+    // subscription or its Sales module, since the last sign-in. A definite "no"
+    // ends the session before any screen of the app is reached. A server that
+    // is unreachable, in trouble or silent says nothing and changes nothing.
     //
-    // The subscription comes first: a database that has expired since the last
-    // sign-in ends the session before anything else is asked of the server.
-    bool databaseExpired = false;
-    if (isLoggedIn) {
-      databaseExpired =
-          await OdooSessionManager.currentSessionDatabaseExpired();
-      if (databaseExpired) {
-        await OdooSessionManager.logout();
-        isLoggedIn = false;
-      }
-    }
-
+    // The session and the subscription come first, in one question: without
+    // them nothing else is asked of the server.
+    String? endedMessage;
     SalesAccessException? accessProblem;
     if (isLoggedIn) {
-      accessProblem = await OdooSessionManager.currentSessionAccessProblem();
-      if (accessProblem != null) {
-        await OdooSessionManager.logout();
-        isLoggedIn = false;
+      final waited = Stopwatch()..start();
+      switch (await OdooSessionManager.savedSessionState()) {
+        case SavedSessionState.ended:
+          endedMessage = SessionEndedException.userMessage;
+        case SavedSessionState.databaseExpired:
+          endedMessage = DatabaseExpiredException.message;
+        case SavedSessionState.silent:
+          break;
+        case SavedSessionState.alive || SavedSessionState.unknown:
+          final left = _checksLimit - waited.elapsed;
+          accessProblem = await OdooSessionManager.currentSessionAccessProblem(
+            timeout: left < const Duration(seconds: 8)
+                ? left
+                : const Duration(seconds: 8),
+          );
       }
+      if (endedMessage != null || accessProblem != null) {
+        await OdooSessionManager.logout();
+      }
+      // Read again: another request may have found the session ended meanwhile.
+      isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
     }
 
     return {
-      'databaseExpired': databaseExpired,
+      'endedMessage': endedMessage,
       'accessProblem': accessProblem,
       'isLoggedIn': isLoggedIn,
       'hasSeenGetStarted': hasSeenGetStarted,
@@ -141,8 +152,9 @@ class _AuthCheckState extends State<AuthCheck> {
           return _buildLoadingScreen(context);
         }
 
-        if (snapshot.data!['databaseExpired'] == true) {
-          _explainExpiredAndRedirect(snapshot.data!['hasCredentials']!);
+        final endedMessage = snapshot.data!['endedMessage'] as String?;
+        if (endedMessage != null) {
+          _redirectWithMessage(endedMessage, snapshot.data!['hasCredentials']!);
           return _buildLoadingScreen(context);
         }
 

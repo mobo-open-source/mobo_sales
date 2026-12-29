@@ -46,6 +46,7 @@ import '../../utils/odoo_date.dart';
 import '../../utils/guarded_action.dart';
 import '../../utils/cancellation_token.dart';
 
+/// One invoice with its lines, totals, payments and actions.
 class InvoiceDetailsPage extends StatefulWidget {
   final String invoiceId;
   final VoidCallback? onInvoiceUpdated;
@@ -2336,6 +2337,7 @@ class _InvoiceDetailsPageState extends State<InvoiceDetailsPage>
                                           'narration',
                                           'currency_id',
                                           'invoice_line_ids',
+                                          'company_id',
                                         ],
                                       },
                                     });
@@ -4461,6 +4463,7 @@ class _InvoiceDetailsPageState extends State<InvoiceDetailsPage>
   }
 }
 
+/// Fades in an image that is already in memory.
 class _FadeInMemoryImage extends StatefulWidget {
   final Uint8List bytes;
 
@@ -4513,6 +4516,7 @@ class _FadeInMemoryImageState extends State<_FadeInMemoryImage> {
   }
 }
 
+/// Paints a dashed horizontal line.
 class DashedLinePainter extends CustomPainter {
   final Color color;
   final double dashHeight;

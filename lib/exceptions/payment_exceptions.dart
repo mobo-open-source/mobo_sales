@@ -1,3 +1,4 @@
+/// Base of every error a payment can fail with.
 abstract class PaymentException implements Exception {
   final String message;
   final String? code;
@@ -9,6 +10,7 @@ abstract class PaymentException implements Exception {
   String toString() => 'PaymentException: $message';
 }
 
+/// A payment call that could not reach the server or got no usable answer.
 class NetworkException extends PaymentException {
   final NetworkErrorType type;
 
@@ -19,6 +21,7 @@ class NetworkException extends PaymentException {
       'NetworkException(${type.toString().split('.').last}): $message';
 }
 
+/// What went wrong with the connection.
 enum NetworkErrorType {
   connectionTimeout,
   serverUnavailable,
@@ -28,6 +31,7 @@ enum NetworkErrorType {
   unknown,
 }
 
+/// A payment that was refused because of what was entered.
 class ValidationException extends PaymentException {
   final String? field;
   final String userMessage;
@@ -45,6 +49,7 @@ class ValidationException extends PaymentException {
       'ValidationException${field != null ? '($field)' : ''}: $userMessage';
 }
 
+/// A payment whose status in the app no longer matches Odoo's.
 class SyncException extends PaymentException {
   final SyncErrorType type;
 
@@ -55,6 +60,7 @@ class SyncException extends PaymentException {
       'SyncException(${type.toString().split('.').last}): $message';
 }
 
+/// How the payment data and Odoo came apart.
 enum SyncErrorType {
   statusConflict,
   concurrentModification,
@@ -63,6 +69,7 @@ enum SyncErrorType {
   unknown,
 }
 
+/// A payment that was recorded but could not be reconciled.
 class ReconciliationException extends PaymentException {
   final ReconciliationErrorType type;
 
@@ -78,6 +85,7 @@ class ReconciliationException extends PaymentException {
       'ReconciliationException(${type.toString().split('.').last}): $message';
 }
 
+/// Why the reconciliation failed.
 enum ReconciliationErrorType {
   autoReconcileFailed,
   missingReconciliationData,
@@ -86,6 +94,7 @@ enum ReconciliationErrorType {
   unknown,
 }
 
+/// An error Odoo itself returned, with its status code.
 class OdooApiException extends PaymentException {
   final int statusCode;
   final String? endpoint;
@@ -103,6 +112,7 @@ class OdooApiException extends PaymentException {
       'OdooApiException($statusCode${endpoint != null ? ' - $endpoint' : ''}): $message';
 }
 
+/// A payment that breaks one of Odoo's business rules.
 class BusinessRuleException extends PaymentException {
   final String rule;
 
@@ -117,6 +127,7 @@ class BusinessRuleException extends PaymentException {
   String toString() => 'BusinessRuleException($rule): $message';
 }
 
+/// A payment that failed while it was being processed.
 class PaymentProcessingException extends PaymentException {
   final PaymentProcessingErrorType type;
 
@@ -132,6 +143,7 @@ class PaymentProcessingException extends PaymentException {
       'PaymentProcessingException(${type.toString().split('.').last}): $message';
 }
 
+/// Why the payment was not processed.
 enum PaymentProcessingErrorType {
   insufficientFunds,
   paymentMethodUnavailable,
@@ -141,6 +153,7 @@ enum PaymentProcessingErrorType {
   unknown,
 }
 
+/// A payment setting that is missing or wrong in Odoo.
 class PaymentConfigurationException extends PaymentException {
   final String configKey;
 
@@ -155,6 +168,7 @@ class PaymentConfigurationException extends PaymentException {
   String toString() => 'PaymentConfigurationException($configKey): $message';
 }
 
+/// A payment the user is not allowed to make.
 class PaymentSecurityException extends PaymentException {
   final SecurityViolationType violationType;
 
@@ -170,6 +184,7 @@ class PaymentSecurityException extends PaymentException {
       'PaymentSecurityException(${violationType.toString().split('.').last}): $message';
 }
 
+/// Why the user was not allowed to make the payment.
 enum SecurityViolationType {
   insufficientPermissions,
   sessionExpired,

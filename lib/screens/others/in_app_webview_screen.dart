@@ -8,6 +8,7 @@ import '../../services/connectivity_service.dart';
 import '../../services/session_service.dart';
 import '../../widgets/connection_status_widget.dart';
 
+/// Opens a web page inside the app.
 class InAppWebViewScreen extends StatefulWidget {
   const InAppWebViewScreen({super.key, required this.url, this.title});
 

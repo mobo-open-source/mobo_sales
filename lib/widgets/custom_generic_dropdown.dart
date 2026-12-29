@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
 
+/// A dropdown field for values of any type, in the app's form style.
 class CustomGenericDropdownField<T> extends StatelessWidget {
   final T? value;
   final String labelText;

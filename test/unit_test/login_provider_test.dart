@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobo_sales/providers/login_provider.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:odoo_rpc/odoo_rpc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../mocks/mock_services.dart';
 
@@ -124,6 +125,35 @@ void main() {
 
       expect(loginProvider.urlCheck, isFalse);
       expect(loginProvider.errorMessage, isNotNull);
+    });
+
+    test('fetchDatabaseList reports a hidden list with nothing to fall back '
+        "on in Odoo's own words", () async {
+      loginProvider.urlController.text = 'test.com';
+      // Odoo's answer to `/web/database/list` with `list_db = False`. The
+      // test HTTP client answers every other request with a 400, so no
+      // database is detected or picked, and none is remembered.
+      when(() => mockAuthService.fetchDatabaseList(any())).thenThrow(
+        OdooException({
+          'code': 200,
+          'message': 'Odoo Server Error',
+          'data': {
+            'name': 'odoo.exceptions.AccessDenied',
+            'message':
+                'Database management functions blocked, admin disabled '
+                'database listing.',
+          },
+        }),
+      );
+
+      await loginProvider.fetchDatabaseList();
+
+      expect(
+        loginProvider.errorMessage,
+        'The database manager has been disabled by the administrator',
+      );
+      expect(loginProvider.urlCheck, isFalse);
+      expect(loginProvider.databaseSettled, isFalse);
     });
   });
 }

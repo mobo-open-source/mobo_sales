@@ -116,6 +116,7 @@ Future<http.StreamedResponse> flattenOdooBinaryResponse(
   );
 }
 
+/// Where one binary field sits in the raw text of a JSON answer.
 class _BinaryObject {
   const _BinaryObject(this.contentStart, this.contentEnd, this.end);
 

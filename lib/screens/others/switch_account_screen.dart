@@ -10,6 +10,7 @@ import '../../utils/app_theme.dart';
 import '../../widgets/access_denied_dialog.dart';
 import '../../utils/database_expiry.dart';
 
+/// Lists the saved accounts and switches between them.
 class SwitchAccountScreen extends StatefulWidget {
   const SwitchAccountScreen({super.key});
 

@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Remembers whether the app has been opened and has asked for permissions
+/// before.
 class PreferencesService {
   static const String _firstLaunchKey = 'is_first_launch';
   static const String _permissionsAskedKey = 'permissions_asked';

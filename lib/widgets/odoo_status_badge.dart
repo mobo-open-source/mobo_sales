@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Badge with an invoice's status, worded and coloured as in Odoo.
 class OdooStatusBadge extends StatelessWidget {
   final String paymentState;
   final String state;
@@ -120,6 +121,7 @@ class OdooStatusBadge extends StatelessWidget {
   }
 }
 
+/// Text and colours of one status of an [OdooStatusBadge].
 class _StatusInfo {
   final String label;
   final Color color;

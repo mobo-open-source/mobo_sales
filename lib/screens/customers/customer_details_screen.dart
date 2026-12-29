@@ -44,6 +44,7 @@ import 'package:mobo_sales/screens/invoices/invoice_list_screen.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:mobo_sales/widgets/circular_image_widget.dart';
 
+/// A call, message or share action on a contact that failed.
 class ContactActionException implements Exception {
   final String message;
   final String? code;
@@ -1155,6 +1156,7 @@ Future<void> handleOpenLocation(BuildContext context, Contact contact) async {
   }
 }
 
+/// One customer with contact details, location and related records.
 class CustomerDetailsScreen extends StatefulWidget {
   final Contact contact;
 
@@ -4657,6 +4659,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen>
   }
 }
 
+/// The contact card as it is drawn for sharing as an image.
 class _ContactCardShareWidget extends StatelessWidget {
   final Contact contact;
   final GlobalKey cardKey;

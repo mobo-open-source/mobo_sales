@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../utils/tap_prevention.dart';
 
+/// Line chart of the revenue over time.
 class RevenueLineChart extends StatefulWidget {
   final List<Map<String, dynamic>> revenueData;
   final bool isDark;
@@ -267,6 +268,7 @@ class _RevenueLineChartState extends State<RevenueLineChart> {
   }
 }
 
+/// One point of the [RevenueLineChart].
 class RevenueChartSample {
   final String label;
   final double value;
@@ -274,6 +276,7 @@ class RevenueChartSample {
   RevenueChartSample({required this.label, required this.value});
 }
 
+/// Bar chart of the best-selling products.
 class ProductPerformanceBarChart extends StatefulWidget {
   final List<Map<String, dynamic>> productData;
   final bool isDark;

@@ -7,6 +7,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import '../../services/reset_password_service.dart';
 
+/// Asks Odoo to send a password reset email.
 class ResetPasswordScreen extends StatefulWidget {
   final String? url;
   final String? database;
