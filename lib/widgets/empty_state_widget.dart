@@ -3,6 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mobo_sales/utils/app_theme.dart';
 
+/// Message for a list without entries, with optional actions.
 class EmptyStateWidget extends StatelessWidget {
   final IconData icon;
   final String title;

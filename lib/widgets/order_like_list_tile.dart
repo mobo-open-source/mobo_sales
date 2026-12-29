@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:mobo_sales/utils/app_theme.dart';
 import '../providers/currency_provider.dart';
 
+/// One order, quotation or invoice in a list, with its status and amount.
 class OrderLikeListTile extends StatelessWidget {
   final String id;
   final String customer;

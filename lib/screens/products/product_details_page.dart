@@ -34,6 +34,7 @@ import '../../services/product_service.dart';
 import '../../services/field_validation_service.dart';
 import '../../utils/guarded_action.dart';
 
+/// One product with its photo, prices, stock and variants.
 class ProductDetailsPage extends StatefulWidget {
   final Product product;
 
@@ -151,7 +152,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>
         'args': [
           [
             ['name', '=', 'stock'],
-            ['state', '=', 'installed'],
+            [
+              'state',
+              'in',
+              ['installed', 'to upgrade'],
+            ],
           ],
         ],
         'kwargs': {
@@ -166,13 +171,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage>
               inventoryModule is List && inventoryModule.isNotEmpty;
         });
       }
-    } catch (e) {
-      if (mounted) {
-        CustomSnackbar.showError(
-          context,
-          OdooErrorHandler.toSnackbarMessage(e, fallback: 'Could not check which modules are installed.'),
-        );
-      }
+    } catch (_) {
+      // Odoo shows its module list to administrators only. Nothing on this
+      // page depends on it, so it is no error to show to everybody else.
     }
   }
 

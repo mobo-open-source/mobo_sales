@@ -17,6 +17,7 @@ import '../../shared/widgets/mobo/mobo_select_form_field.dart';
 import '../../utils/date_picker_utils.dart';
 import '../../widgets/custom_snackbar.dart';
 
+/// Records a payment for an invoice through Odoo's own Pay wizard.
 class PaymentRegisterScreen extends StatefulWidget {
   final Map<String, dynamic> invoiceData;
 

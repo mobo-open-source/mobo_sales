@@ -17,6 +17,7 @@ import '../../widgets/lot_selection_sheet.dart';
 import '../../widgets/custom_snackbar.dart';
 import '../../widgets/section_error_state.dart';
 
+/// One delivery with its lines, lots and validation.
 class DeliveryDetailsScreen extends StatefulWidget {
   final int deliveryId;
 

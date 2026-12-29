@@ -39,6 +39,7 @@ Future<void> showInvoicePaymentsSheet(
   );
 }
 
+/// Bottom sheet with the payments recorded on an invoice.
 class _InvoicePaymentsSheet extends StatefulWidget {
   final int invoiceId;
   final bool inProgressOnly;
@@ -262,6 +263,7 @@ class _InvoicePaymentsSheetState extends State<_InvoicePaymentsSheet> {
   }
 }
 
+/// Shades for the status colours of this sheet.
 extension on Color {
   /// A lighter tone for dark mode when the colour is a Material swatch.
   Color get shade200OrSelf {

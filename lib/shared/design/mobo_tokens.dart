@@ -103,6 +103,7 @@ class MoboColors {
   }
 }
 
+/// Short access to the Mobo colours, as `context.mobo`.
 extension MoboColorsContext on BuildContext {
   /// The resolved Mobo palette for this context's theme.
   MoboColors get mobo => MoboColors.of(this);
@@ -119,6 +120,7 @@ abstract final class MoboStatusColors {
   static const Color grey = Color(0xFF6B7280);
 }
 
+/// Corner radii used throughout the app.
 abstract final class MoboRadius {
   static const double button = 16;
   static const double card = 14;
@@ -224,6 +226,7 @@ abstract final class MoboType {
       GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w600);
 }
 
+/// Spacing steps used throughout the app.
 abstract final class MoboSpacing {
   static const double page = 20;
 

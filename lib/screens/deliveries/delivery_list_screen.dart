@@ -16,6 +16,7 @@ import '../../shared/widgets/mobo/mobo_dialog_buttons.dart';
 import '../../utils/group_labels.dart';
 import '../../utils/odoo_date.dart';
 
+/// The deliveries, or only those of one sale order.
 class DeliveryListScreen extends StatefulWidget {
   final String? saleOrderName;
 

@@ -38,7 +38,10 @@ class ConnectivityService extends ChangeNotifier {
 
   Future<void> _checkConnectivity() async {
     try {
-      final results = await _connectivity.checkConnectivity();
+      // The loading screen waits for this.
+      final results = await _connectivity.checkConnectivity().timeout(
+        const Duration(seconds: 5),
+      );
       _updateConnectivityStatus(results);
     } catch (e) {
       _isConnected = false;

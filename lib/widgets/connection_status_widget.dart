@@ -8,6 +8,8 @@ import '../services/session_service.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
 
+/// Explains that the phone is offline or the server unreachable, with a
+/// retry button.
 class ConnectionStatusWidget extends StatelessWidget {
   final VoidCallback? onRetry;
   final String? customMessage;

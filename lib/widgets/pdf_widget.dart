@@ -12,17 +12,12 @@ import 'custom_snackbar.dart';
 
 import '../utils/cancellation_token.dart';
 
+/// Downloads quotation and invoice PDFs from Odoo, and opens or shares
+/// them.
 class PDFGenerator {
-  static const bool _debugMode = true;
   static const Duration _requestTimeout = Duration(minutes: 8);
   static const Duration _localTimeout = Duration(minutes: 15);
   static const int _maxRetryAttempts = 3;
-
-  static void _log(String message, {String? method, String level = 'INFO'}) {
-    if (_debugMode) {
-      final timestamp = DateTime.now().toIso8601String();
-    }
-  }
 
   static Future<void> generateInvoicePdf(
     BuildContext context,
@@ -30,9 +25,6 @@ class PDFGenerator {
     VoidCallback? onBeforeOpen,
     CancellationToken? cancelToken,
   }) async {
-    const methodName = 'generateInvoicePdf';
-    _log('Starting Invoice PDF generation', method: methodName);
-
     final odooSession = await OdooSessionManager.getCurrentSession();
     final String odooUrl = odooSession?.serverUrl ?? '';
     final int? invoiceId = invoice.id;
@@ -48,7 +40,6 @@ class PDFGenerator {
     ];
 
     if (odooUrl.isEmpty || invoiceId == null) {
-      _log('Invalid parameters', method: methodName, level: 'ERROR');
       if (context.mounted) {
         _showErrorSnackBar(
           context,
@@ -66,11 +57,6 @@ class PDFGenerator {
           ? _localTimeout
           : _requestTimeout;
 
-      _log(
-        'Detected ${isLocalEnvironment ? 'local' : 'remote'} environment, using ${timeoutDuration.inMinutes}min timeout',
-        method: methodName,
-      );
-
       for (final reportName in reportNames) {
         if (cancelToken?.isCancelled ?? false) break;
         for (int attempt = 1; attempt <= _maxRetryAttempts; attempt++) {
@@ -79,10 +65,6 @@ class PDFGenerator {
             final timestamp = DateTime.now().millisecondsSinceEpoch;
             final pdfUrl =
                 '$odooUrl/report/pdf/$reportName/$invoiceId?t=$timestamp';
-            _log(
-              'Attempt $attempt: Trying report $reportName at $pdfUrl',
-              method: methodName,
-            );
 
             final response = await _makeRequestWithRetry(
               context,
@@ -94,41 +76,21 @@ class PDFGenerator {
             if (response.statusCode == 200 &&
                 _isPdfContent(response.bodyBytes)) {
               successfulResponse = response;
-              _log(
-                'Successfully generated Invoice PDF with report $reportName',
-                method: methodName,
-              );
               break;
             } else if (response.statusCode != 200) {
-              _log(
-                'Report $reportName returned status ${response.statusCode}',
-                method: methodName,
-                level: 'WARN',
-              );
               lastError = Exception(
                 'Report $reportName failed with status ${response.statusCode}',
               );
             }
           } on TimeoutException {
-            _log(
-              'Request timed out on attempt $attempt for report $reportName after ${timeoutDuration.inMinutes} minutes',
-              method: methodName,
-              level: 'WARN',
-            );
             lastError = TimeoutException(
               'PDF generation is taking longer than expected',
               timeoutDuration,
             );
             if (attempt < _maxRetryAttempts) {
-              _log('Waiting before retry...', method: methodName);
               await Future.delayed(Duration(seconds: 3 * attempt));
             }
           } catch (e) {
-            _log(
-              'Error with report $reportName (attempt $attempt): $e',
-              method: methodName,
-              level: 'WARN',
-            );
             lastError = e is Exception ? e : Exception(e.toString());
             if (attempt < _maxRetryAttempts) {
               await Future.delayed(Duration(seconds: 2 * attempt));
@@ -143,11 +105,6 @@ class PDFGenerator {
       if (cancelToken?.isCancelled ?? false) return;
 
       if (successfulResponse == null) {
-        _log(
-          'All Invoice PDF generation attempts failed',
-          method: methodName,
-          level: 'ERROR',
-        );
         throw lastError ??
             Exception(
               'Invoice PDF generation failed after multiple attempts. Please check your connection and try again.',
@@ -171,8 +128,6 @@ class PDFGenerator {
         );
       }
 
-      _log('Invoice PDF saved successfully: $filePath', method: methodName);
-
       if (onBeforeOpen != null) {
         onBeforeOpen();
       }
@@ -190,32 +145,20 @@ class PDFGenerator {
         );
       }
     } on TimeoutException {
-      _log(
-        'Invoice PDF generation timed out',
-        method: methodName,
-        level: 'ERROR',
-      );
       if (context.mounted) {
         _showErrorSnackBar(
           context,
           'Invoice PDF generation is taking longer than expected. Please try again in a moment.',
         );
       }
-    } on SocketException catch (e) {
-      _log('Network error: $e', method: methodName, level: 'ERROR');
+    } on SocketException {
       if (context.mounted) {
         _showErrorSnackBar(
           context,
           'Network connection issue. Please check your internet connection and try again.',
         );
       }
-    } catch (e, stackTrace) {
-      _log(
-        'Unexpected error: ${e.toString()}',
-        method: methodName,
-        level: 'ERROR',
-      );
-      _log('StackTrace: $stackTrace', method: methodName, level: 'ERROR');
+    } catch (e) {
       if (context.mounted) {
         _showErrorSnackBar(context, _getUserFriendlyError(e));
       }
@@ -227,9 +170,6 @@ class PDFGenerator {
     Invoice invoice, {
     CancellationToken? cancelToken,
   }) async {
-    const methodName = 'sendInvoiceViaWhatsApp';
-    _log('Starting invoice sharing via WhatsApp', method: methodName);
-
     final odooSession = await OdooSessionManager.getCurrentSession();
     final String odooUrl = odooSession?.serverUrl ?? '';
     final int? invoiceId = invoice.id;
@@ -242,11 +182,6 @@ class PDFGenerator {
     ];
 
     if (odooUrl.isEmpty || invoiceId == null) {
-      _log(
-        'Invalid parameters: missing URL or invoice ID',
-        method: methodName,
-        level: 'ERROR',
-      );
       if (context.mounted) {
         _showErrorSnackBar(
           context,
@@ -280,13 +215,7 @@ class PDFGenerator {
           'Here is your invoice $invoiceName. Please review and let us know if you have any questions.';
 
       await _sharePdfWithFallback(context, xFile, message, isInvoice: true);
-    } catch (e, stackTrace) {
-      _log(
-        'Unexpected error: ${e.toString()}',
-        method: methodName,
-        level: 'ERROR',
-      );
-      _log('StackTrace: $stackTrace', method: methodName, level: 'ERROR');
+    } catch (e) {
       if (context.mounted) {
         _showErrorSnackBar(context, _getUserFriendlyError(e));
       }
@@ -321,8 +250,6 @@ class PDFGenerator {
         );
       }
     } catch (e) {
-      _log('Error sharing with text: $e', level: 'WARN');
-
       try {
         await Share.shareXFiles(
           [file],
@@ -343,7 +270,6 @@ class PDFGenerator {
           );
         }
       } catch (e) {
-        _log('Error sharing PDF only: $e', level: 'ERROR');
         if (context.mounted) {
           _showErrorSnackBar(
             context,
@@ -435,8 +361,8 @@ class PDFGenerator {
           await file.delete();
         }
       }
-    } catch (e) {
-      _log('Error cleaning up old Invoice PDF files: $e', level: 'WARN');
+    } catch (_) {
+      // Old temporary files are only tidied up here; leaving one behind is harmless.
     }
   }
 
@@ -520,8 +446,8 @@ class PDFGenerator {
           await file.delete();
         }
       }
-    } catch (e) {
-      _log('Error cleaning up old Quotation PDF files: $e', level: 'WARN');
+    } catch (_) {
+      // Old temporary files are only tidied up here; leaving one behind is harmless.
     }
   }
 
@@ -530,9 +456,6 @@ class PDFGenerator {
     Quote quotation, {
     CancellationToken? cancelToken,
   }) async {
-    const methodName = 'sendQuotationViaWhatsApp';
-    _log('Starting quotation sharing via WhatsApp', method: methodName);
-
     final odooSession = await OdooSessionManager.getCurrentSession();
     final String odooUrl = odooSession?.serverUrl ?? '';
     final int? saleOrderId = quotation.id;
@@ -541,11 +464,6 @@ class PDFGenerator {
     const reportNames = ['sale.report_saleorder_raw', 'sale.report_saleorder'];
 
     if (odooUrl.isEmpty || saleOrderId == null) {
-      _log(
-        'Invalid parameters: missing URL or sale order ID',
-        method: methodName,
-        level: 'ERROR',
-      );
       if (context.mounted) {
         _showErrorSnackBar(
           context,
@@ -577,13 +495,7 @@ class PDFGenerator {
           'Here is your quotation $quotationName. Please review and let us know if you have any questions.';
 
       await _sharePdfWithFallback(context, xFile, message);
-    } catch (e, stackTrace) {
-      _log(
-        'Unexpected error: ${e.toString()}',
-        method: methodName,
-        level: 'ERROR',
-      );
-      _log('StackTrace: $stackTrace', method: methodName, level: 'ERROR');
+    } catch (e) {
       if (context.mounted) {
         _showErrorSnackBar(context, _getUserFriendlyError(e));
       }
@@ -596,9 +508,6 @@ class PDFGenerator {
     VoidCallback? onBeforeOpen,
     CancellationToken? cancelToken,
   }) async {
-    const methodName = 'generateAndSavePdf';
-    _log('Starting PDF generation', method: methodName);
-
     final odooSession = await OdooSessionManager.getCurrentSession();
     final String odooUrl = odooSession?.serverUrl ?? '';
     final int? saleOrderId = quotation.id;
@@ -607,7 +516,6 @@ class PDFGenerator {
     const reportNames = ['sale.report_saleorder_raw', 'sale.report_saleorder'];
 
     if (odooUrl.isEmpty || saleOrderId == null) {
-      _log('Invalid parameters', method: methodName, level: 'ERROR');
       if (context.mounted) {
         _showErrorSnackBar(
           context,
@@ -625,11 +533,6 @@ class PDFGenerator {
           ? _localTimeout
           : _requestTimeout;
 
-      _log(
-        'Detected ${isLocalEnvironment ? 'local' : 'remote'} environment, using ${timeoutDuration.inMinutes}min timeout',
-        method: methodName,
-      );
-
       for (final reportName in reportNames) {
         if (cancelToken?.isCancelled ?? false) break;
         for (int attempt = 1; attempt <= _maxRetryAttempts; attempt++) {
@@ -638,10 +541,6 @@ class PDFGenerator {
             final timestamp = DateTime.now().millisecondsSinceEpoch;
             final pdfUrl =
                 '$odooUrl/report/pdf/$reportName/$saleOrderId?t=$timestamp';
-            _log(
-              'Attempt $attempt: Trying report $reportName at $pdfUrl',
-              method: methodName,
-            );
 
             final response = await _makeRequestWithRetry(
               context,
@@ -653,41 +552,21 @@ class PDFGenerator {
             if (response.statusCode == 200 &&
                 _isPdfContent(response.bodyBytes)) {
               successfulResponse = response;
-              _log(
-                'Successfully generated PDF with report $reportName',
-                method: methodName,
-              );
               break;
             } else if (response.statusCode != 200) {
-              _log(
-                'Report $reportName returned status ${response.statusCode}',
-                method: methodName,
-                level: 'WARN',
-              );
               lastError = Exception(
                 'Report $reportName failed with status ${response.statusCode}',
               );
             }
           } on TimeoutException {
-            _log(
-              'Request timed out on attempt $attempt for report $reportName after ${timeoutDuration.inMinutes} minutes',
-              method: methodName,
-              level: 'WARN',
-            );
             lastError = TimeoutException(
               'PDF generation is taking longer than expected',
               timeoutDuration,
             );
             if (attempt < _maxRetryAttempts) {
-              _log('Waiting before retry...', method: methodName);
               await Future.delayed(Duration(seconds: 3 * attempt));
             }
           } catch (e) {
-            _log(
-              'Error with report $reportName (attempt $attempt): $e',
-              method: methodName,
-              level: 'WARN',
-            );
             lastError = e is Exception ? e : Exception(e.toString());
             if (attempt < _maxRetryAttempts) {
               await Future.delayed(Duration(seconds: 2 * attempt));
@@ -702,11 +581,6 @@ class PDFGenerator {
       if (cancelToken?.isCancelled ?? false) return;
 
       if (successfulResponse == null) {
-        _log(
-          'All PDF generation attempts failed',
-          method: methodName,
-          level: 'ERROR',
-        );
         throw lastError ??
             Exception(
               'PDF generation failed after multiple attempts. Please check your connection and try again.',
@@ -728,8 +602,6 @@ class PDFGenerator {
         throw Exception('PDF was generated but failed to save to device');
       }
 
-      _log('PDF saved successfully: $filePath', method: methodName);
-
       if (onBeforeOpen != null) {
         onBeforeOpen();
       }
@@ -744,28 +616,20 @@ class PDFGenerator {
         _showSuccessSnackBar(context, 'PDF generated and opened successfully');
       }
     } on TimeoutException {
-      _log('PDF generation timed out', method: methodName, level: 'ERROR');
       if (context.mounted) {
         _showErrorSnackBar(
           context,
           'PDF generation is taking longer than expected. Please try again in a moment.',
         );
       }
-    } on SocketException catch (e) {
-      _log('Network error: $e', method: methodName, level: 'ERROR');
+    } on SocketException {
       if (context.mounted) {
         _showErrorSnackBar(
           context,
           'Network connection issue. Please check your internet connection and try again.',
         );
       }
-    } catch (e, stackTrace) {
-      _log(
-        'Unexpected error: ${e.toString()}',
-        method: methodName,
-        level: 'ERROR',
-      );
-      _log('StackTrace: $stackTrace', method: methodName, level: 'ERROR');
+    } catch (e) {
       if (context.mounted) {
         _showErrorSnackBar(context, _getUserFriendlyError(e));
       }
@@ -778,16 +642,12 @@ class PDFGenerator {
     VoidCallback? onBeforeOpen,
     CancellationToken? cancelToken,
   }) async {
-    const methodName = 'generatePdfQuote';
-    _log('Starting PDF Quote generation', method: methodName);
-
     final odooSession = await OdooSessionManager.getCurrentSession();
     final String odooUrl = odooSession?.serverUrl ?? '';
     final int? saleOrderId = quotation.id;
     final String quotationName = quotation.name;
 
     if (odooUrl.isEmpty || saleOrderId == null) {
-      _log('Invalid parameters', method: methodName, level: 'ERROR');
       if (context.mounted) {
         _showErrorSnackBar(
           context,
@@ -803,11 +663,6 @@ class PDFGenerator {
           ? _localTimeout
           : _requestTimeout;
 
-      _log(
-        'Detected ${isLocalEnvironment ? 'local' : 'remote'} environment, using ${timeoutDuration.inMinutes}min timeout',
-        method: methodName,
-      );
-
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       const reportNames = ['sale.report_quotation', 'sale.report_saleorder'];
 
@@ -821,10 +676,6 @@ class PDFGenerator {
           try {
             final pdfUrl =
                 '$odooUrl/report/pdf/$reportName/$saleOrderId?t=$timestamp';
-            _log(
-              'Attempt $attempt: Trying report $reportName at $pdfUrl',
-              method: methodName,
-            );
 
             final response = await _makeRequestWithRetry(
               context,
@@ -836,41 +687,21 @@ class PDFGenerator {
             if (response.statusCode == 200 &&
                 _isPdfContent(response.bodyBytes)) {
               successfulResponse = response;
-              _log(
-                'Successfully generated PDF quote with report $reportName',
-                method: methodName,
-              );
               break;
             } else if (response.statusCode != 200) {
-              _log(
-                'Report $reportName returned status ${response.statusCode}',
-                method: methodName,
-                level: 'WARN',
-              );
               lastError = Exception(
                 'Report $reportName failed with status ${response.statusCode}',
               );
             }
           } on TimeoutException {
-            _log(
-              'Request timed out on attempt $attempt for report $reportName after ${timeoutDuration.inMinutes} minutes',
-              method: methodName,
-              level: 'WARN',
-            );
             lastError = TimeoutException(
               'PDF generation is taking longer than expected',
               timeoutDuration,
             );
             if (attempt < _maxRetryAttempts) {
-              _log('Waiting before retry...', method: methodName);
               await Future.delayed(Duration(seconds: 3 * attempt));
             }
           } catch (e) {
-            _log(
-              'Error with report $reportName (attempt $attempt): $e',
-              method: methodName,
-              level: 'WARN',
-            );
             lastError = e is Exception ? e : Exception(e.toString());
             if (attempt < _maxRetryAttempts) {
               await Future.delayed(Duration(seconds: 2 * attempt));
@@ -885,11 +716,6 @@ class PDFGenerator {
       if (cancelToken?.isCancelled ?? false) return;
 
       if (successfulResponse == null) {
-        _log(
-          'All PDF quote generation attempts failed',
-          method: methodName,
-          level: 'ERROR',
-        );
         throw lastError ??
             Exception(
               'PDF generation failed after multiple attempts. Please check your connection and try again.',
@@ -912,8 +738,6 @@ class PDFGenerator {
         throw Exception('PDF was generated but failed to save to device');
       }
 
-      _log('PDF quote saved successfully: $filePath', method: methodName);
-
       if (onBeforeOpen != null) {
         onBeforeOpen();
       }
@@ -931,32 +755,20 @@ class PDFGenerator {
         );
       }
     } on TimeoutException {
-      _log(
-        'PDF quote generation timed out',
-        method: methodName,
-        level: 'ERROR',
-      );
       if (context.mounted) {
         _showErrorSnackBar(
           context,
           'PDF generation is taking longer than expected. Please try again in a moment.',
         );
       }
-    } on SocketException catch (e) {
-      _log('Network error: $e', method: methodName, level: 'ERROR');
+    } on SocketException {
       if (context.mounted) {
         _showErrorSnackBar(
           context,
           'Network connection issue. Please check your internet connection and try again.',
         );
       }
-    } catch (e, stackTrace) {
-      _log(
-        'Unexpected error: ${e.toString()}',
-        method: methodName,
-        level: 'ERROR',
-      );
-      _log('StackTrace: $stackTrace', method: methodName, level: 'ERROR');
+    } catch (e) {
       if (context.mounted) {
         _showErrorSnackBar(context, _getUserFriendlyError(e));
       }
@@ -968,9 +780,6 @@ class PDFGenerator {
     Quote quotation, {
     CancellationToken? cancelToken,
   }) async {
-    const methodName = 'generatePdfForSharing';
-    _log('Starting PDF generation for sharing', method: methodName);
-
     final odooSession = await OdooSessionManager.getCurrentSession();
     final String odooUrl = odooSession?.serverUrl ?? '';
     final int? saleOrderId = quotation.id;
@@ -979,7 +788,6 @@ class PDFGenerator {
     const reportNames = ['sale.report_saleorder_raw', 'sale.report_saleorder'];
 
     if (odooUrl.isEmpty || saleOrderId == null) {
-      _log('Invalid parameters', method: methodName, level: 'ERROR');
       return null;
     }
 
@@ -988,11 +796,6 @@ class PDFGenerator {
       Duration timeoutDuration = isLocalEnvironment
           ? _localTimeout
           : _requestTimeout;
-
-      _log(
-        'Detected ${isLocalEnvironment ? 'local' : 'remote'} environment for sharing, using ${timeoutDuration.inMinutes}min timeout',
-        method: methodName,
-      );
 
       http.Response? successfulResponse;
 
@@ -1004,10 +807,6 @@ class PDFGenerator {
             final timestamp = DateTime.now().millisecondsSinceEpoch;
             final pdfUrl =
                 '$odooUrl/report/pdf/$reportName/$saleOrderId?t=$timestamp';
-            _log(
-              'Attempt $attempt: Trying report $reportName at $pdfUrl',
-              method: methodName,
-            );
 
             final response = await _makeRequestWithRetry(
               context,
@@ -1019,33 +818,13 @@ class PDFGenerator {
             if (response.statusCode == 200 &&
                 _isPdfContent(response.bodyBytes)) {
               successfulResponse = response;
-              _log(
-                'Successfully generated PDF for sharing with report $reportName',
-                method: methodName,
-              );
               break;
-            } else if (response.statusCode != 200) {
-              _log(
-                'Report $reportName returned status ${response.statusCode}',
-                method: methodName,
-                level: 'WARN',
-              );
             }
           } on TimeoutException {
-            _log(
-              'Request timed out on attempt $attempt for report $reportName after ${timeoutDuration.inMinutes} minutes',
-              method: methodName,
-              level: 'WARN',
-            );
             if (attempt < _maxRetryAttempts) {
               await Future.delayed(Duration(seconds: 3 * attempt));
             }
           } catch (e) {
-            _log(
-              'Error with report $reportName (attempt $attempt): $e',
-              method: methodName,
-              level: 'WARN',
-            );
             if (attempt < _maxRetryAttempts) {
               await Future.delayed(Duration(seconds: 2 * attempt));
             }
@@ -1059,11 +838,6 @@ class PDFGenerator {
       if (cancelToken?.isCancelled ?? false) return null;
 
       if (successfulResponse == null) {
-        _log(
-          'All report attempts failed for sharing: ${reportNames.join(', ')}',
-          method: methodName,
-          level: 'ERROR',
-        );
         return null;
       }
 
@@ -1071,30 +845,14 @@ class PDFGenerator {
       final fileName = 'Order_${quotationName.replaceAll('/', '_')}.pdf';
       final filePath = '${tempDir.path}/$fileName';
       final file = File(filePath);
-      _log('Writing PDF to $filePath', method: methodName);
       await file.writeAsBytes(successfulResponse.bodyBytes);
 
       if (await file.exists()) {
-        _log(
-          'PDF file saved successfully for sharing: $filePath',
-          method: methodName,
-        );
         return filePath;
       } else {
-        _log(
-          'Failed to save PDF file for sharing: $filePath',
-          method: methodName,
-          level: 'ERROR',
-        );
         return null;
       }
-    } catch (e, stackTrace) {
-      _log(
-        'Error generating PDF for sharing: ${e.toString()}',
-        method: methodName,
-        level: 'ERROR',
-      );
-      _log('StackTrace: $stackTrace', method: methodName, level: 'ERROR');
+    } catch (e) {
       return null;
     }
   }
@@ -1118,46 +876,19 @@ class PDFGenerator {
     required String reportName,
     Duration? timeout,
   }) async {
-    const methodName = '_makeRequestWithRetry';
     final Duration requestTimeout = timeout ?? _requestTimeout;
 
-    try {
-      _log(
-        'Making request with ${requestTimeout.inMinutes}min timeout',
-        method: methodName,
-      );
+    final response = await requestFn().timeout(
+      requestTimeout,
+      onTimeout: () {
+        throw TimeoutException(
+          'PDF generation timed out after ${requestTimeout.inMinutes} minutes. This may be due to server processing time.',
+          requestTimeout,
+        );
+      },
+    );
 
-      final response = await requestFn().timeout(
-        requestTimeout,
-        onTimeout: () {
-          _log(
-            'Request timed out after ${requestTimeout.inMinutes} minutes',
-            method: methodName,
-            level: 'ERROR',
-          );
-          throw TimeoutException(
-            'PDF generation timed out after ${requestTimeout.inMinutes} minutes. This may be due to server processing time.',
-            requestTimeout,
-          );
-        },
-      );
-
-      return response;
-    } on TimeoutException {
-      _log(
-        'Request timeout for $reportName after ${requestTimeout.inMinutes} minutes',
-        method: methodName,
-        level: 'ERROR',
-      );
-      rethrow;
-    } catch (e) {
-      _log(
-        'Request failed for $reportName: $e',
-        method: methodName,
-        level: 'ERROR',
-      );
-      rethrow;
-    }
+    return response;
   }
 
   static String _getUserFriendlyError(dynamic error) {
@@ -1178,12 +909,10 @@ class PDFGenerator {
   }
 
   static void _showErrorSnackBar(BuildContext context, String message) {
-    _log('Showing error SnackBar: $message', method: '_showSnackBar');
     CustomSnackbar.showError(context, message);
   }
 
   static void _showSuccessSnackBar(BuildContext context, String message) {
-    _log('Showing success SnackBar: $message', method: '_showSnackBar');
     CustomSnackbar.showSuccess(context, message);
   }
 
@@ -1205,17 +934,13 @@ class PDFGenerator {
           await file.delete();
         }
       }
-    } catch (e) {
-      _log('Error cleaning up old PDF files: $e', level: 'WARN');
+    } catch (_) {
+      // Old temporary files are only tidied up here; leaving one behind is harmless.
     }
   }
 
   static String _safeString(dynamic value) {
     final result = value?.toString() ?? '';
-    _log(
-      'SafeString conversion: input=$value, output=$result',
-      method: '_safeString',
-    );
     return result;
   }
 
@@ -1231,7 +956,6 @@ class PDFGenerator {
 
     final contentStart = String.fromCharCodes(bytes.take(20));
     if (contentStart.contains('<html') || contentStart.contains('<!DOCTYPE')) {
-      _log('Received HTML instead of PDF: $contentStart', level: 'ERROR');
       return false;
     }
 

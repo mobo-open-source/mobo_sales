@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// One figure on the dashboard with its title and explanation.
 class DashboardMetricCard extends StatelessWidget {
   final String title;
   final String value;

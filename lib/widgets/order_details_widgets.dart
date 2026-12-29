@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:intl/intl.dart';
 import '../utils/quantity_format.dart';
 import '../models/contact.dart';
 import '../utils/odoo_date.dart';
 
+/// Heading of an order or quotation: its number, status, customer and
+/// address.
 class OrderDetailsTopSection extends StatelessWidget {
   final Map<String, dynamic> orderData;
   final Contact? customerDetails;
@@ -346,6 +347,7 @@ class OrderDetailsTopSection extends StatelessWidget {
   }
 }
 
+/// Tab bar of the order details.
 class OrderDetailsTabsSection extends StatelessWidget {
   final TabController tabController;
   final bool isDark;
@@ -418,6 +420,7 @@ class OrderDetailsTabsSection extends StatelessWidget {
   }
 }
 
+/// Table of an order's products, quantities, prices and totals.
 class OrderLinesTable extends StatelessWidget {
   final List<Map<String, dynamic>> orderLines;
   final bool isDark;
@@ -618,6 +621,7 @@ class OrderLinesTable extends StatelessWidget {
   }
 }
 
+/// Untaxed amount, taxes and total of an order.
 class OrderTotalsSection extends StatelessWidget {
   final Map<String, dynamic> orderData;
   final bool isDark;

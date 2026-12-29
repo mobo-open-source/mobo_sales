@@ -3,6 +3,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../services/runtime_permission_service.dart';
 
+/// Full-screen camera view that returns the first barcode it reads.
 class BarcodeScannerScreen extends StatefulWidget {
   const BarcodeScannerScreen({super.key});
 
@@ -174,6 +175,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   }
 }
 
+/// Darkens the camera view around the scan area and frames it.
 class CustomScannerOverlay extends StatelessWidget {
   final Color borderColor;
   final double borderWidth;
@@ -236,6 +238,7 @@ class CustomScannerOverlay extends StatelessWidget {
   }
 }
 
+/// Paints the four corners of the scan frame.
 class CornerPainter extends CustomPainter {
   final Color borderColor;
   final double borderWidth;

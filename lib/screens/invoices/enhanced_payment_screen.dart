@@ -22,6 +22,7 @@ import '../../widgets/loading_dialog.dart';
 import '../../utils/date_picker_utils.dart';
 import '../../utils/invoice_payment_rules.dart';
 
+/// Shows an invoice's payment status and its payments.
 class EnhancedPaymentScreen extends StatefulWidget {
   final Invoice invoice;
 

@@ -29,6 +29,7 @@ import '../../services/odoo_error_handler.dart';
 import '../../widgets/create_action_gate.dart';
 import '../../utils/group_labels.dart';
 
+/// The invoices, with search, filters and grouping.
 class InvoiceListScreen extends StatefulWidget {
   final int? customerId;
   final bool overdueOnly;

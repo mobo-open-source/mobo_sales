@@ -29,6 +29,8 @@ enum DeliveryValidationOutcome {
   needsBackorder,
 }
 
+/// What Odoo answered when a delivery was validated: done, or the question
+/// it asks first.
 class DeliveryValidationResult {
   const DeliveryValidationResult(
     this.outcome, {

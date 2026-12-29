@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Fingerprint and Face ID: whether they are available, turned on, and the
+/// check itself.
 class BiometricService {
   static LocalAuthentication? _localAuth;
   static bool _isInitialized = false;

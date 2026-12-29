@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// An [IndexedStack] that builds a child only once it is first shown.
 class LazyLoadIndexedStack extends StatefulWidget {
   final int index;
   final List<Widget> children;

@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../models/product.dart';
 import '../utils/app_theme.dart';
 
+/// Search field that suggests products and reports the chosen one.
 class ProductSelector extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;

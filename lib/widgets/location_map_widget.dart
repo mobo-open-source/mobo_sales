@@ -9,6 +9,7 @@ import '../services/session_service.dart';
 import '../shared/widgets/mobo/mobo_dialog_buttons.dart';
 import 'custom_snackbar.dart';
 
+/// Small map with a customer's location and the actions for it.
 class LocationMapWidget extends StatefulWidget {
   final double latitude;
   final double longitude;

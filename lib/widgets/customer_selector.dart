@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../models/contact.dart';
 import '../utils/app_theme.dart';
 
+/// Search field that suggests customers and reports the chosen one.
 class CustomerSelector extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;

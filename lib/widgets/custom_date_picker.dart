@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../shared/widgets/mobo/mobo_field_label.dart';
 
+/// A field that shows a date and opens the date picker when tapped.
 class CustomDateSelector extends StatelessWidget {
   final VoidCallback onTap;
   final DateTime selectedDate;

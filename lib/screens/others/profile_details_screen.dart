@@ -30,6 +30,7 @@ import 'package:mobo_sales/widgets/loading_dialog.dart';
 import '../../utils/avatar_cache.dart';
 import '../../widgets/dispose_when_unmounted.dart';
 
+/// Shows and edits the user's own contact details.
 class ProfileDetailsScreen extends StatefulWidget {
   const ProfileDetailsScreen({super.key});
 
