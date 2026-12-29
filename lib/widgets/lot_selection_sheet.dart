@@ -62,6 +62,7 @@ Future<LotSelection?> showLotSelectionSheet(
   );
 }
 
+/// Bottom sheet to choose the lots or serial numbers of a delivery line.
 class _LotSelectionSheet extends StatefulWidget {
   const _LotSelectionSheet({
     required this.productName,

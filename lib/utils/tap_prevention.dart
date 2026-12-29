@@ -131,8 +131,11 @@ class TapPreventionWrapper extends StatelessWidget {
   }
 }
 
+/// What kind of control was tapped; each kind has its own pause before the
+/// next tap counts.
 enum TapPreventionType { general, navigation, chart, listItem, button }
 
+/// Shows [child] slightly pressed while it is being tapped.
 class _TapFeedbackWidget extends StatefulWidget {
   final Widget child;
 
@@ -185,6 +188,7 @@ class _TapFeedbackWidgetState extends State<_TapFeedbackWidget>
   }
 }
 
+/// Lets a screen ignore repeated taps while the first one is being handled.
 mixin TapPreventionMixin<T extends StatefulWidget> on State<T> {
   void executeProtectedTap(
     String key,

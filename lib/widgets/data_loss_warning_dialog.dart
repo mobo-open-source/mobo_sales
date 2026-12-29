@@ -3,6 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../shared/widgets/mobo/mobo_dialog_buttons.dart';
 
+/// Asks whether to leave a form and lose its unsaved changes.
 class DataLossWarningDialog extends StatelessWidget {
   final String title;
   final String message;

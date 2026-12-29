@@ -6,6 +6,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:provider/provider.dart';
 import '../../services/auth_service.dart';
+import '../../services/odoo_server_database.dart';
 import '../../services/odoo_session_manager.dart';
 import '../../services/session_service.dart';
 import '../../home_scaffold.dart';
@@ -13,6 +14,7 @@ import '../../services/sales_access.dart';
 import '../../utils/database_expiry.dart';
 import '../../widgets/access_denied_dialog.dart';
 
+/// Signs in to an account with two-factor authentication.
 class TotpPage extends StatefulWidget {
   final String serverUrl;
   final String database;
@@ -834,11 +836,30 @@ class _TotpPageState extends State<TotpPage> {
       );
 
       if (sessionCookie.value.isNotEmpty) {
+        // A server that picks its own database sent no name along; the
+        // signed-in session knows it.
+        var database = widget.database;
+        if (database.isEmpty) {
+          final sessionDb = sessionInfo?['db'];
+          database = sessionDb is String && sessionDb.isNotEmpty
+              ? sessionDb
+              : await OdooServerDatabase.databaseOfSession(
+                      serverUrl: widget.serverUrl,
+                      sessionId: sessionCookie.value,
+                      client: OdooSessionManager.ioClient,
+                    ) ??
+                    '';
+          // Without it the account cannot be saved; reported below like any
+          // other failed sign-in.
+          if (database.isEmpty) {
+            throw Exception('The server did not report its database.');
+          }
+        }
         if (!mounted) return false;
         final authService = AuthService();
         final success = await authService.loginWithSessionId(
           serverUrl: widget.serverUrl,
-          database: widget.database,
+          database: database,
           userLogin: widget.username.trim(),
           password: widget.password.trim(),
           sessionId: sessionCookie.value,

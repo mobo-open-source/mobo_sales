@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../utils/app_theme.dart';
 
+/// A dropdown field for text values, in the app's form style.
 class CustomDropdownField extends StatelessWidget {
   final String? value;
   final String labelText;

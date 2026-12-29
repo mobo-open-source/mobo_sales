@@ -7,6 +7,7 @@ import '../widgets/rating_dialog.dart';
 import '../widgets/custom_snackbar.dart';
 import 'package:flutter/material.dart';
 
+/// Asks for a store review once the app has been used for a while.
 class ReviewService {
   static final ReviewService _instance = ReviewService._internal();
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+/// Message for a search or filter that finds nothing.
 class NoResultsWidget extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -109,6 +110,7 @@ class NoResultsWidget extends StatelessWidget {
   }
 }
 
+/// Ready-made [NoResultsWidget]s for the app's main lists.
 class NoResultsPresets {
   static NoResultsWidget customers({
     required bool hasSearchQuery,

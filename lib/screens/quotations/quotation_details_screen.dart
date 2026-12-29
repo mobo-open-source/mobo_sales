@@ -18,7 +18,6 @@ import '../../services/odoo_error_classifier.dart';
 import '../../widgets/connection_status_widget.dart';
 import '../../widgets/section_error_state.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/gestures.dart';
@@ -109,6 +108,7 @@ String getCustomerName(dynamic partnerId) {
   return 'Unknown Customer';
 }
 
+/// One quotation or sales order with its lines, totals and actions.
 class QuotationDetailScreen extends StatefulWidget {
   final Quote quotation;
   final bool fromInvoiceDetails;
@@ -5948,6 +5948,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen>
   }
 }
 
+/// Fades in an image that is already in memory.
 class _FadeInMemoryImage extends StatefulWidget {
   final Uint8List bytes;
 
@@ -6000,6 +6001,7 @@ class _FadeInMemoryImageState extends State<_FadeInMemoryImage> {
   }
 }
 
+/// Paints a dashed horizontal line.
 class DashedLinePainter extends CustomPainter {
   final Color color;
   final double dashHeight;

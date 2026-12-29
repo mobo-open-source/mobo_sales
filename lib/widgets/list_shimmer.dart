@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+/// Placeholders shown while a list is loading.
 class ListShimmer {
   static Widget buildListItemShimmer(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -1398,6 +1399,7 @@ class ListShimmer {
   }
 }
 
+/// Which list layout a [ListShimmer] imitates.
 enum ShimmerType {
   standard,
   simple,

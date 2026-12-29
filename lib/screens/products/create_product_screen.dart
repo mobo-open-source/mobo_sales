@@ -24,6 +24,7 @@ import '../../services/odoo_error_classifier.dart';
 import '../../utils/lost_image_recovery.dart';
 import '../../services/odoo_error_handler.dart';
 
+/// Form to create a product or edit an existing one.
 class CreateProductScreen extends StatefulWidget {
   final Product? product;
 

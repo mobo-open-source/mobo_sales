@@ -1,8 +1,11 @@
 import 'dart:convert' as convert;
 import 'package:http/http.dart' as http;
 import 'package:odoo_rpc/odoo_rpc.dart';
+import 'device_user_agent.dart';
+import 'json_cookies_client.dart';
 import 'odoo_session_manager.dart';
 
+/// Finds the databases of an Odoo server before the user signs in.
 class OdooApiService {
   static final OdooApiService _instance = OdooApiService._internal();
   factory OdooApiService() => _instance;
@@ -24,39 +27,80 @@ class OdooApiService {
     _password = session.password;
   }
 
+  /// The databases [baseUrl] lists, or none when it answers without a list.
+  ///
+  /// Throws `ACCESS_DENIED_DB_LIST` when Odoo refuses to list them, and the
+  /// network or TLS error as it is when the server cannot be reached: the
+  /// screen says which. Asked over the client the sign-in itself uses, within
+  /// 15 seconds for the request and its answer.
   Future<List<String>> listDatabasesForUrl(String baseUrl) async {
-    try {
-      final uri = Uri.parse('$baseUrl/web/database/list');
-      final response = await http
-          .post(
-            uri,
-            headers: {'Content-Type': 'application/json'},
-            body: convert.jsonEncode({
-              'jsonrpc': '2.0',
-              'method': 'call',
-              'params': {},
-            }),
-          )
-          .timeout(const Duration(seconds: 10));
+    final response = await OdooSessionManager.ioClient
+        .post(
+          Uri.parse('$baseUrl/web/database/list'),
+          headers: {'Content-Type': 'application/json'},
+          body: convert.jsonEncode({
+            'jsonrpc': '2.0',
+            'method': 'call',
+            'params': {},
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
 
-      if (response.statusCode != 200) {
-        return [];
-      }
-
-      final data = convert.jsonDecode(response.body);
-      if (data['result'] is List) {
-        final databases = List<String>.from(data['result']);
-        return databases;
-      }
-
-      return [];
-    } catch (e) {
-      if (e.toString().contains('ACCESS_DENIED') ||
-          e.toString().contains('list_db')) {
-        throw Exception('ACCESS_DENIED_DB_LIST');
-      }
+    if (response.statusCode != 200) {
       return [];
     }
+
+    final Object? data;
+    try {
+      data = convert.jsonDecode(response.body);
+    } on FormatException {
+      return [];
+    }
+    if (data is! Map) return [];
+    final databases = data['result'];
+    if (databases is List) {
+      return databases.map((database) => '$database').toList();
+    }
+    if (_isAccessDenied(data['error'])) {
+      throw Exception('ACCESS_DENIED_DB_LIST');
+    }
+    return [];
+  }
+
+  /// Whether a JSON-RPC [error] is Odoo's refusal to list its databases
+  /// (`list_db = False`).
+  static bool _isAccessDenied(Object? error) {
+    final data = error is Map ? error['data'] : null;
+    if (data is! Map) return false;
+    final message = '${data['message']}'.toLowerCase();
+    return '${data['name']}'.contains('AccessDenied') ||
+        message.contains('access denied') ||
+        message.contains('database management functions blocked');
+  }
+
+  /// [getDefaultDatabase] for a server that hides its database list, where
+  /// [serverPicks] tells whether it picks its own
+  /// (`OdooServerDatabase.serverPicksDatabase`).
+  ///
+  /// Looking for the name takes many requests, each of which a silent server
+  /// can hold up, so they share one limit. A server that picks its own database
+  /// is signed into without the name, so there it only gets a moment to turn
+  /// up.
+  static Future<String?> findHiddenDatabase(
+    String baseUrl,
+    Future<bool> serverPicks,
+  ) {
+    final name = getDefaultDatabase(
+      baseUrl,
+    ).timeout(const Duration(seconds: 15), onTimeout: () => null);
+    return Future.any([
+      name,
+      serverPicks.then(
+        (picks) => picks
+            ? name.timeout(const Duration(seconds: 1), onTimeout: () => null)
+            : name,
+      ),
+    ]);
   }
 
   static Future<String?> getDefaultDatabase(String baseUrl) async {
@@ -332,7 +376,10 @@ class OdooApiService {
       }
 
       try {
-        final rpcClient = OdooClient(cleanUrl);
+        final rpcClient = OdooClient(
+          cleanUrl,
+          httpClient: JsonCookiesClient(DeviceUserAgentClient()),
+        );
 
         final info = await rpcClient.callRPC(
           '/web/session/get_session_info',
@@ -695,6 +742,5 @@ class OdooApiService {
     return null;
   }
 
-  static const String _userAgent =
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
+  static String get _userAgent => DeviceUserAgent.value;
 }

@@ -4,18 +4,18 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../main.dart';
 import 'in_app_webview_screen.dart';
-import 'dashboard_screen.dart';
 import '../../utils/app_theme.dart';
 import '../../services/session_service.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/settings_provider.dart';
-import '../../providers/last_opened_provider.dart';
 import '../../widgets/custom_snackbar.dart';
 import '../../widgets/loading_dialog.dart';
 import '../../services/biometric_service.dart';
 
+/// The parts of the settings screen, to open it at one of them.
 enum SettingsSection { profile, appearance, preferences, support, account }
 
+/// The app's settings: appearance, preferences, support and account.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.initialSection});
 

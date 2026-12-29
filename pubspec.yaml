@@ -2,7 +2,7 @@ name: mobo_sales
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.1.13+64
+version: 1.1.14+65
 
 environment:
   sdk: ^3.9.0
@@ -66,6 +66,7 @@ dependencies:
   connectivity_plus: ^6.1.4
   share_plus: ^11.0.0
   url_launcher: ^6.3.1
+  upgrader: ^13.8.0
   permission_handler: ^12.0.1
   geolocator: ^11.0.0
   package_info_plus: ^8.1.1
@@ -80,7 +81,7 @@ dependencies:
   local_auth: ^2.3.0
 
   # AI and OCR
-  google_mlkit_text_recognition: ^0.17.0
+  google_mlkit_text_recognition: ^0.16.0
 
   # Other Widgets
   carousel_slider: ^5.0.0
@@ -88,10 +89,17 @@ dependencies:
   flutter_inappwebview: ^6.1.5
   in_app_review: ^2.0.9
   flutter_rating_bar: ^4.0.1
+  device_info_plus: ^12.4.0
+  # Transitive (via pdf). On Dart < 3.12 pdf resolves to 3.12.0, which caps
+  # archive below 4.1; image 4.11.0 calls ZLibDecoder.decodeLazy, which that
+  # archive lacks, so the release build fails. Drop this cap after moving to
+  # a Flutter SDK with Dart >= 3.12.
+  image: ">=4.0.0 <4.11.0"
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  version: ^3.0.2
   flutter_lints: ^5.0.0
   mocktail: ^1.0.3
   flutter_launcher_icons: ^0.14.1

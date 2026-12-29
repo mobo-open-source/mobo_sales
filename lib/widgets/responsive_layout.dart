@@ -93,6 +93,7 @@ class ResponsiveGridView extends StatelessWidget {
   }
 }
 
+/// A row that becomes a column where there is too little width.
 class ResponsiveRow extends StatelessWidget {
   final List<Widget> children;
   final MainAxisAlignment mainAxisAlignment;
@@ -167,6 +168,7 @@ class ResponsiveContainer extends StatelessWidget {
   }
 }
 
+/// A card whose padding adapts to the screen width.
 class ResponsiveCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets? padding;
@@ -209,6 +211,7 @@ class ResponsiveCard extends StatelessWidget {
   }
 }
 
+/// Text that shrinks or is cut off instead of overflowing.
 class ResponsiveText extends StatelessWidget {
   final String text;
   final TextStyle? style;

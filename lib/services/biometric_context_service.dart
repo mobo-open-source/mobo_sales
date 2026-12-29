@@ -1,3 +1,5 @@
+/// Holds back the biometric prompt while an account is being switched or
+/// added.
 class BiometricContextService {
   static final BiometricContextService _instance =
       BiometricContextService._internal();

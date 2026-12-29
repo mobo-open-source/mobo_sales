@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:mobo_sales/utils/app_theme.dart';
 import '../providers/currency_provider.dart';
 
+/// One product in a list, with photo, code, price and stock.
 class ProductListTile extends StatelessWidget {
   final String id;
   final String name;

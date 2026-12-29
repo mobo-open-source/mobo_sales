@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'device_user_agent.dart';
+
 /// Sends an Odoo "reset password" email through the server's own
 /// `/web/reset_password` page, which is the same on Odoo 17 through 20.
 ///
@@ -14,9 +16,7 @@ class ResetPasswordService {
       'Password reset email sent successfully. Please check your email for '
       'reset instructions.';
 
-  static const _userAgent =
-      'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like '
-      'Gecko) Chrome/114.0.0.0 Mobile Safari/537.36';
+  static String get _userAgent => DeviceUserAgent.value;
 
   static Future<Map<String, dynamic>> sendResetPasswordEmail({
     required String serverUrl,
@@ -301,8 +301,7 @@ class ResetPasswordService {
 
       final request = http.Request('GET', Uri.parse(currentUrl))
         ..followRedirects = false
-        ..headers['User-Agent'] =
-            'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36'
+        ..headers['User-Agent'] = _userAgent
         ..headers['Accept'] =
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8';
       if (cookies.isNotEmpty) {

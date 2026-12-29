@@ -9,6 +9,7 @@
 /// the one already cached.
 library;
 
+/// Versions the cached profile photos, so a changed photo is loaded again.
 class AvatarCache {
   AvatarCache._();
 

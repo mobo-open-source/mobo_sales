@@ -4,6 +4,7 @@ import 'data_change_bus.dart';
 import 'odoo_session_manager.dart';
 import '../utils/odoo_date.dart';
 
+/// The result of comparing an invoice's payment status with Odoo.
 class PaymentStatusUpdate {
   final int invoiceId;
   final String previousPaymentState;
@@ -29,6 +30,7 @@ class PaymentStatusUpdate {
   });
 }
 
+/// Keeps the payment status of open invoices in step with Odoo.
 class PaymentStatusSynchronizer {
   static const Duration _defaultTimeout = Duration(seconds: 45);
   static const Duration _extendedTimeout = Duration(seconds: 60);
